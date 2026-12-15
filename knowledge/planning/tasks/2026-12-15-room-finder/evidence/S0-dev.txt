@@ -1,0 +1,29 @@
+$ docker stop scheduler-api-1
+scheduler-api-1
+[exit 0]
+
+$ lsof -nP -iTCP:3001 -sTCP:LISTEN   # antes do pnpm dev
+(porta 3001 livre)
+
+$ pnpm dev   # Node 22.13.0, sem a variável PORT no ambiente
+
+$ curl -s -o /dev/null -w '%{http_code}' localhost:3001/api/docs-json
+200
+
+$ curl -s -o /dev/null -w '%{http_code}' localhost:5173
+200
+
+$ lsof -nP -iTCP:3001 -sTCP:LISTEN
+COMMAND   PID            USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+node    38004 felipesilvalima   18u  IPv6 0xde5cd0d4091c8e26      0t0  TCP *:3001 (LISTEN)
+
+
+$ ps -o pid,command -p 38004
+  PID COMMAND
+38004 node --require ./dist/instrumentation.js --enable-source-maps /Users/felipesilvalima/Documents/GitHub/scheduler/apps/api/dist/main
+
+
+$ lsof -a -p 38004 -d cwd -Fn | grep '^n'
+n/Users/felipesilvalima/Documents/GitHub/scheduler/apps/api
+
+

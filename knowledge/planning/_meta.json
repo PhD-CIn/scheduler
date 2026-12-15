@@ -5,7 +5,7 @@
   "tasks": {
     "2026-12-15-room-finder": {
       "title": "Room finder by headcount and duration",
-      "status": "approved",
+      "status": "building",
       "covers": [
         "room-finder",
         "room-search",
@@ -19,7 +19,10 @@
         "plan.md",
         "slices/S0-environment.md",
         "slices/S1-room-search-api.md",
-        "slices/S2-room-finder-page.md"
+        "slices/S2-room-finder-page.md",
+        "evidence/S0-env.txt",
+        "evidence/S0-tests.txt",
+        "evidence/S0-dev.txt"
       ],
       "updated": "2026-12-15"
     }

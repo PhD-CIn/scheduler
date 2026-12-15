@@ -1,7 +1,7 @@
 # Plan: Room finder by headcount and duration
 
 > Written by `prj-design`, approved by the user, then updated by `prj-builder` (status, deviations).
-> Status: `approved` · PRD: `prd.md` · Date: 2026-12-15
+> Status: `building` · PRD: `prd.md` · Date: 2026-12-15
 
 ## Goal
 
@@ -177,7 +177,7 @@ UI: `http://localhost:5173/encontrar-sala`, logged in through the header selecto
 
 | ID | Goal | Owns (files/folders) | Depends on | Group | ACs | Status |
 |---|---|---|---|---|---|---|
-| S0 | Working local environment and committed test runner | `node_modules/` (reinstall only), the commit of `apps/api/test/`, `apps/api/tsconfig.test.json`, `apps/api/package.json` (`test` script), `package.json` (`test` script), `.gitignore` | — | blocking | — | todo |
+| S0 | Working local environment and committed test runner | `node_modules/` (reinstall only), the commit of `apps/api/test/`, `apps/api/tsconfig.test.json`, `apps/api/package.json` (`test` script), `package.json` (`test` script), `.gitignore` | — | blocking | — | done |
 | S1 | Search route returns fitting rooms, free blocks and outcome | `apps/api/src/room-search/` (new), `apps/api/src/reservations/reservation-rules.ts` (`VIOLATIONS` additions only), `apps/api/src/app.module.ts`, `apps/api/test/room-search.rules.test.ts` (new) | S0 | A | AC-07 | todo |
 | S2 | "Encontrar sala" page: search, results, book from a block | `apps/web/src/pages/RoomFinderPage.tsx` (new), `apps/web/src/pages/RoomFinderPage.module.css` (new), `apps/web/src/api/types.ts`, `apps/web/src/api/client.ts`, `apps/web/src/api/queries.ts`, `apps/web/src/main.tsx`, `apps/web/src/components/Layout.tsx`, `apps/web/src/pages/AgendaPage.tsx` (exports only) | S0; S1 for proof | A (codes against the contract above), proved after S1 | AC-01 … AC-06, AC-08 … AC-10 | todo |
 
