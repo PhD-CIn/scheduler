@@ -5,7 +5,7 @@
   "tasks": {
     "2026-12-15-room-finder": {
       "title": "Room finder by headcount and duration",
-      "status": "building",
+      "status": "proved",
       "covers": [
         "room-finder",
         "room-search",
@@ -15,14 +15,40 @@
         "booking-flow"
       ],
       "files": [
-        "prd.md",
-        "plan.md",
-        "slices/S0-environment.md",
-        "slices/S1-room-search-api.md",
-        "slices/S2-room-finder-page.md",
+        "evidence/AC-01-search-results.png",
+        "evidence/AC-02-busy-and-full-rooms.png",
+        "evidence/AC-03-today-past-hidden-before-19h30.png",
+        "evidence/AC-03-today-past-hidden.png",
+        "evidence/AC-04-no-room-fits.png",
+        "evidence/AC-05-no-free-block.png",
+        "evidence/AC-06-form-limits.png",
+        "evidence/AC-07-search-validation.png",
+        "evidence/AC-08-book-from-block-1-confirm.png",
+        "evidence/AC-08-book-from-block-2-minhas-reservas.png",
+        "evidence/AC-08-book-from-block.png",
+        "evidence/AC-09-conflict.png",
+        "evidence/AC-10-own-reservation-ignored.png",
+        "evidence/S0-dev.txt",
         "evidence/S0-env.txt",
         "evidence/S0-tests.txt",
-        "evidence/S0-dev.txt"
+        "evidence/evidence.md",
+        "evidence/scripts/AC-01-search-results.cjs",
+        "evidence/scripts/AC-02-busy-and-full-rooms.cjs",
+        "evidence/scripts/AC-03-today-past-hidden.cjs",
+        "evidence/scripts/AC-04-no-room-fits.cjs",
+        "evidence/scripts/AC-05-no-free-block.cjs",
+        "evidence/scripts/AC-06-form-limits.cjs",
+        "evidence/scripts/AC-07-search-validation.cjs",
+        "evidence/scripts/AC-08-book-from-block.cjs",
+        "evidence/scripts/AC-09-conflict.cjs",
+        "evidence/scripts/AC-10-own-reservation-ignored.cjs",
+        "evidence/scripts/_clock-at.cjs",
+        "evidence/scripts/_temp-api.cjs",
+        "plan.md",
+        "prd.md",
+        "slices/S0-environment.md",
+        "slices/S1-room-search-api.md",
+        "slices/S2-room-finder-page.md"
       ],
       "updated": "2026-12-15"
     }

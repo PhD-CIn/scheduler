@@ -1,7 +1,7 @@
 # Plan: Room finder by headcount and duration
 
 > Written by `prj-design`, approved by the user, then updated by `prj-builder` (status, deviations).
-> Status: `building` · PRD: `prd.md` · Date: 2026-12-15
+> Status: `done` · PRD: `prd.md` · Date: 2026-12-15
 
 ## Goal
 
