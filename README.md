@@ -129,6 +129,8 @@ A API aplica as migrations e popula o banco na primeira subida; o banco fica no 
 
 Outros scripts na raiz: `pnpm build`, `pnpm lint` e `pnpm format`.
 
+Para executar os testes de unidade da API com Node 22, rode `pnpm test` na raiz. Eles não precisam do banco de dados nem do Docker.
+
 ## Observabilidade no Grafana
 
 A API exporta tudo por OTLP HTTP para o `lgtm`, com o nome de serviço `scheduler-api`.
