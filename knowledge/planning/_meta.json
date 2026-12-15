@@ -1,0 +1,27 @@
+{
+  "area": "planning",
+  "schema_version": 1,
+  "generated_at": "2026-12-15T23:10:52.000Z",
+  "tasks": {
+    "2026-12-15-room-finder": {
+      "title": "Room finder by headcount and duration",
+      "status": "approved",
+      "covers": [
+        "room-finder",
+        "room-search",
+        "capacity",
+        "free-blocks",
+        "reservation",
+        "booking-flow"
+      ],
+      "files": [
+        "prd.md",
+        "plan.md",
+        "slices/S0-environment.md",
+        "slices/S1-room-search-api.md",
+        "slices/S2-room-finder-page.md"
+      ],
+      "updated": "2026-12-15"
+    }
+  }
+}
