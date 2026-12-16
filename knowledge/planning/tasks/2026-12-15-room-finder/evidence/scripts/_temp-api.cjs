@@ -96,6 +96,7 @@ async function runAc(id, slug, scenario) {
     browser = await chromium.launch(process.env.PRJ_PROVE_BROWSER === 'chrome' ? { channel: 'chrome' } : {});
     const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, timezoneId: TZ, locale: 'pt-BR' });
     await context.addInitScript((id) => localStorage.setItem('scheduler.userId', id), user.id);
+    if (process.env.PROVE_NOW) await context.clock.setFixedTime(Date.now());
     await context.route(
       (url) => url.pathname.startsWith('/api/'),
       async (route) => {

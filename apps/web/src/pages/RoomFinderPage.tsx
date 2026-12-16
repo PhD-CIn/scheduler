@@ -5,6 +5,7 @@ import { reservationsKey, roomSearchQuery } from '../api/queries';
 import type { Block, RoomOption } from '../api/types';
 import { ErrorMessage, Message } from '../components/Message';
 import { formatTime, todayInBusinessTz } from '../time';
+import { useNow } from '../useNow';
 import { CONFLICT_MESSAGE, isConflict } from './AgendaPage';
 import styles from './RoomFinderPage.module.css';
 
@@ -93,6 +94,7 @@ function Results({
   const queryClient = useQueryClient();
   const search = useQuery(roomSearchQuery(people, duration, date));
   const [selected, setSelected] = useState<string | null>(null);
+  const now = useNow(1_000);
   const book = useMutation({
     mutationFn: createReservation,
     onSuccess: () => setSelected(null),
@@ -106,7 +108,13 @@ function Results({
   if (search.error) return <ErrorMessage error={search.error} />;
   if (!search.data) return <Message>Carregando…</Message>;
 
-  const { outcome, largestCapacity, rooms } = search.data;
+  const { outcome, largestCapacity } = search.data;
+  const rooms = search.data.rooms
+    .map((room) => ({
+      ...room,
+      blocks: room.blocks.filter((block) => block.start > now),
+    }))
+    .filter((room) => room.blocks.length > 0);
 
   function toggle(key: string) {
     book.reset();
@@ -134,7 +142,7 @@ function Results({
             ? 'Nenhuma sala com capacidade cadastrada.'
             : `Nenhuma sala comporta ${people} pessoas. A maior sala comporta ${largestCapacity} pessoas.`}
         </Message>
-      ) : outcome === 'NO_FREE_BLOCK' ? (
+      ) : rooms.length === 0 ? (
         <Message>
           Nenhuma sala está livre por {hours(duration)} h neste dia. Tente uma
           duração menor ou outro dia.
