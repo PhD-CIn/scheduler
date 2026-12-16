@@ -19,6 +19,8 @@ No secrets. No feature flags.
 ## Fixed business constants
 In `apps/api/src/reservations/reservation-rules.ts` (mirrored in `apps/web/src/agenda.ts` and `apps/web/src/time.ts`): time zone `America/Sao_Paulo`, slot 30 min, max duration 4 h, opening 08:00, closing 20:00.
 
+The 30-minute step and the 4 h maximum are repeated in `apps/api/src/room-search/room-search.rules.ts` (`STEP_MINUTES`, `MAX_MINUTES`) and in the duration options of `apps/web/src/pages/RoomFinderPage.tsx` (`DURATIONS`). The room search takes business hours from `checkNewReservation`.
+
 ## Config files
 - `package.json` (root): Node `>=22`, `packageManager` pnpm 10.11.1, workspace scripts.
 - `pnpm-workspace.yaml`: `apps/*`, allowed build scripts, `@nestjs/swagger` peer fix for TypeScript.

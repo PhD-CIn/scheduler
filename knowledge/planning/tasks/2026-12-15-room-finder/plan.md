@@ -60,10 +60,9 @@ A user enters headcount, duration and day and gets every room that fits with its
 
 ```ts
 // apps/api/src/room-search/room-search.dto.ts
-class RoomSearchQueryDto {
+class RoomSearchQueryDto extends DayQueryDto {                 // `date` and its validators come from DayQueryDto
   @Type(() => Number) @IsInt() @Min(1) people: number;        // R1
   @Type(() => Number) @IsInt() duration: number;               // minutes; range is R2 in the rules
-  @Matches(/^\d{4}-\d{2}-\d{2}$/) @IsISO8601({ strict: true }) date: string; // same as DayQueryDto
 }
 class BlockDto { start: Date; end: Date }
 class RoomOptionDto { id: string; name: string; capacity: number; location: string | null; blocks: BlockDto[] }
@@ -90,7 +89,7 @@ export function findRoomOptions(
 ): RoomSearchResult;
 ```
 
-`findRoomOptions` keeps rooms with `type === 'ROOM'` and `capacity >= people` (R4). For each 30-minute start from 08:00 on `date` in America/Sao_Paulo, the candidate `[start, start + duration)` becomes a block when `checkNewReservation(start, end, now) === null` (R3, R5: hours, past) and it overlaps no `busy` row of that room (`startAt < end && endAt > start`). Rooms with no block are dropped (R7). Rooms are sorted by capacity, then name (R6). Outcome: `NO_ROOM_FITS` when no room fits (R8), `NO_FREE_BLOCK` when rooms fit but none has a block (R9), else `FOUND`. It takes no user, so the user's own reservations elsewhere never matter (R13).
+`findRoomOptions` keeps rooms with `type === 'ROOM'` and `capacity >= people` (R4). For each 30-minute start from 08:00 on `date` in America/Sao_Paulo, the candidate `[start, start + duration)` becomes a block when `checkNewReservation(start, end, now) === null` (R3, R5: hours, past) and it overlaps no `busy` row of that room (`startAt < end && endAt > start`). Rooms with no block are dropped (R7). Rooms are sorted by capacity, then name (R6). Outcome: `NO_ROOM_FITS` when no room fits (R8), `NO_FREE_BLOCK` when rooms fit but none has a block (R9), else `FOUND`. It takes no user, so the user's own reservations elsewhere never matter (R13). The 30-minute step and the 4-hour maximum are private in `reservation-rules.ts`, so this file repeats them as `STEP_MINUTES` and `MAX_MINUTES`; business hours are not repeated.
 
 **Violations:** `VIOLATIONS` in `apps/api/src/reservations/reservation-rules.ts` gains two kinds:
 - `INVALID_DURATION`: 400, "Duration must be between 30 minutes and 4 hours, in 30-minute steps".
@@ -102,7 +101,7 @@ export function findRoomOptions(
 - `apps/web/src/api/types.ts`: `Block { start: Date; end: Date }`, `RoomOption`, `RoomSearchResult` (mirrors the DTO).
 - `apps/web/src/api/client.ts`: `searchRooms({ people, duration, date })` parses block dates.
 - `apps/web/src/api/queries.ts`: `roomSearchQuery(people, duration, date)` with key `[...reservationsKey, 'room-search', people, duration, date]`, so the existing invalidation after a booking refreshes it (R11).
-- `apps/web/src/pages/RoomFinderPage.tsx` (+ `.module.css`): form with people (number, min 1), duration (select of 0,5 h … 4 h, 8 options), date (`type="date"`, `min` = `todayInBusinessTz()`, default today). Results grouped per room: name, "N pessoas", location, block buttons `HH:mm–HH:mm`. Clicking a block opens an inline confirmation ("Reservar <sala>, <início>–<fim>?" + "Confirmar"). Confirming calls `createReservation`.
+- `apps/web/src/pages/RoomFinderPage.tsx` (+ `.module.css`): form with people (number, min 1), duration (select of 0,5 h … 4 h, 8 options), date (`type="date"`, `min` = `todayInBusinessTz()`, default today). There is no submit button: the search runs as the user types. Results grouped per room: name, "N pessoas", location, block buttons `HH:mm–HH:mm`. Clicking a block opens an inline confirmation ("Reservar <sala>, <início>–<fim>?" + "Confirmar"). Confirming calls `createReservation`.
 - Route `encontrar-sala` in `apps/web/src/main.tsx`; `NAV` item `{ to: '/encontrar-sala', label: 'Encontrar sala' }` in `apps/web/src/components/Layout.tsx`.
 - `apps/web/src/pages/AgendaPage.tsx`: export `CONFLICT_MESSAGE` and `isConflict` (no behavior change) so the finder shows the same conflict text (R10).
 
@@ -148,15 +147,15 @@ export function findRoomOptions(
 | D5 | Two new kinds in `VIOLATIONS`: `INVALID_DURATION` 400, `DATE_IN_THE_PAST` 422 | no | plan | Same table and error format as every rule today; 422 mirrors `IN_THE_PAST` |
 | D6 | Duration is a select of 8 values (0,5 h … 4 h) labelled "Duração (máx. 4 h)"; the R2 message reaches users only through direct API calls | no | plan | A user cannot enter an invalid duration in the UI, and the label states the limit. Flagged at the gate |
 | D7 | New `RoomSearchController` at `GET /api/rooms/search`, not a method on `ResourcesController` | no | plan | Principle 6: a new file per slice; `resources.controller.ts` stays untouched |
-| D8 | Booking reuses `createReservation` and the agenda's conflict text, exported from `AgendaPage.tsx` | no | plan | One conflict message (R10) and no new write path |
+| D8 | Booking reuses `createReservation` and the agenda's conflict text, exported from `AgendaPage.tsx` | no | plan | One conflict message (R10) and no new write path. oxlint warns `react(only-export-components)` on the exported `isConflict`; lint passes |
 | D9 | `roomSearchQuery` key under `reservationsKey` | no | plan | The existing post-booking invalidation in both pages refreshes the search (R11) with no new code |
 | D10 | No new metric or log line; automatic traces and the request log cover the route | no | plan | Principle 1: the PRD asks for no telemetry |
-| D11 | S0 commits the existing uncommitted test setup (`apps/api/test/`, `apps/api/tsconfig.test.json`, both `test` scripts, `.gitignore` `dist-test`) as its own commit | no | plan (needs the user's yes at the gate) | S1's tests run on it. `README.md`'s uncommitted change is left alone |
+| D11 | S0 commits the existing uncommitted test setup (`apps/api/test/`, `apps/api/tsconfig.test.json`, both `test` scripts, `.gitignore` `dist-test`) as its own commit | no | plan (needs the user's yes at the gate) | S1's tests run on it. `README.md`'s change is not part of S0; it ships as its own commit, at the user's request |
 | D12 | S0 repairs the local environment: Node 22.13.0; `rm -rf node_modules && pnpm install --frozen-lockfile`; `docker stop scheduler-api-1`; proof on `pnpm dev` | no | plan (needs the user's yes at the gate) | Premises: Node 21 on PATH, empty native binaries, port 3001 held by an old container, no `docker compose` |
 
 ## Acceptance criteria
 
-UI: `http://localhost:5173/encontrar-sala`, logged in through the header selector. API: a terminal running `curl` against `http://localhost:3001/api` with `X-User-Id`. "Tomorrow" is the next day in America/Sao_Paulo; setup reservations are created through `POST /api/reservations` with a seed user.
+UI: `http://localhost:5173/encontrar-sala`, logged in through the header selector. API: a terminal running `curl` against `http://localhost:3001/api` with `X-User-Id`. "Tomorrow" is the next day in America/Sao_Paulo; setup reservations are created through `POST /api/reservations` with a seed user. Each UI script runs the API build on `:3102` against a temporary copy of `dev.db`, creates its setup there and routes the page's `/api` calls to it, so reruns do not collide and `dev.db` is not written.
 
 | ID | Covers | Scenario | Pass when (visible on screen) |
 |---|---|---|---|
@@ -165,7 +164,7 @@ UI: `http://localhost:5173/encontrar-sala`, logged in through the header selecto
 | AC-03 | R5 | Search 5 people, 30 min, today, before 19:30 (or, after 19:30, the R9 message appears) | Before 19:30: no block starts at or before the current time shown on the device clock. After 19:30: the R9 message for today |
 | AC-04 | R8 | Search 50 people, 1 h, tomorrow | "Nenhuma sala comporta 50 pessoas. A maior sala comporta 40 pessoas." and no room list |
 | AC-05 | R9 | Setup for tomorrow: Auditório Amazônia 10:00–12:00, 14:00–16:00, 18:00–19:00. Search 13 people, 4 h, tomorrow | "Nenhuma sala está livre por 4 h neste dia. Tente uma duração menor ou outro dia." and no room list |
-| AC-06 | R1, R2, R14 | On the page: enter 0 people; open the duration select; set the date to yesterday | For 0 people and for a past date, the matching message shows and no results appear. The open select lists exactly 0,5 h, 1 h, 1,5 h, 2 h, 2,5 h, 3 h, 3,5 h, 4 h, under the label "Duração (máx. 4 h)" |
+| AC-06 | R1, R2, R14 | On the page: enter 0 people; open the duration select; set the date to yesterday | For 0 people and for a past date, the matching message shows and no results appear. The open select lists exactly 0,5 h, 1 h, 1,5 h, 2 h, 2,5 h, 3 h, 3,5 h, 4 h, under the label "Duração (máx. 4 h)" (headless Chrome does not draw an open native select, so the script asserts the options from the DOM and sets `size=8` for the screenshot) |
 | AC-07 | R1, R2, R14 | Terminal: `curl` the route with `people=0`, then `duration=300`, then `duration=45`, then `date=<yesterday>` | Four error bodies: 400 with a `people` message; 400 "Duration must be between 30 minutes and 4 hours, in 30-minute steps" (twice); 422 "The search date cannot be in the past". Each body has a `traceId` |
 | AC-08 | R10, R11, R12 | Search 5 people, 1 h, tomorrow; click Sala Atlântico 14:00–15:00; confirm; then open "Minhas reservas" | The confirmation names the room and time before booking. After booking: "Reserva confirmada: Sala Atlântico, 14:00–15:00." and Sala Atlântico no longer lists starts 13:30, 14:00 or 14:30. "Minhas reservas" shows the reservation like any agenda booking (room, date, time, no headcount) |
 | AC-09 | R10 | Search, click a block and leave the confirmation open; book the same block as another user via `curl`; click "Confirmar" | "Este horário acabou de ser reservado por outra pessoa." shows, and the block disappears after the refresh |
@@ -205,9 +204,10 @@ S0's verification bar: `S0-env.txt` (`node -v` = 22.x, doctor output with SQLite
 
 | Date | Slice | Plan said | Reality | Decision | Carried back to |
 |---|---|---|---|---|---|
-| 2026-12-15 | S2 (proof) | AC setup reservations are created through the API on `:3001`, which uses `apps/api/dev.db`, and the setups stack in AC order | The same ACs run at least three times (worker, builder review, integrated proof): stacked setups collide on rerun and would leave test reservations in the user's `dev.db` | Each mutating AC script runs the real API build on `:3102` against a temporary copy of `dev.db`, creates its own setup there, and routes the page's `/api` calls to it. The UI stays on `:5173` | — |
-| 2026-12-15 | S1 | Tests first lists 13 tests; the DTO uses the date validators of `DayQueryDto` | The "no overlapping busy row *of the room*" rule had no test of its own; the validators can be inherited | Accepted: one extra test ("ignores busy rows of other rooms"); `RoomSearchQueryDto extends DayQueryDto` | — |
-| 2026-12-15 | S1 | `reservation-rules.ts` gets the two `VIOLATIONS` kinds and nothing else | Its 30-minute and 4-hour constants are private, and `checkRoomSearch` needs both | Accepted: `STEP_MINUTES` and `MAX_MINUTES` are repeated in `room-search.rules.ts`. Business hours are not repeated; they come through `checkNewReservation` | — |
-| 2026-12-15 | S2 | D8: export `CONFLICT_MESSAGE` and `isConflict` from `AgendaPage.tsx` | oxlint warns `react(only-export-components)` on the exported function; lint still exits 0 | Accepted as planned. Moving both exports to a non-component file would clear the warning | — |
-| 2026-12-15 | S2 | A form with people, duration and date; no submit control is specified | A choice was needed for when the search runs | Accepted: it runs as the user types, and no request is sent until R1 and R14 pass | — |
-| 2026-12-15 | S2 (proof) | AC-06: the open duration select lists the 8 values | Headless Chrome does not draw an open native `<select>` | Accepted: the script asserts the options from the DOM and sets `size=8` on the real select for the screenshot only | — |
+| 2026-12-15 | S2 (proof) | AC setup reservations are created through the API on `:3001`, which uses `apps/api/dev.db`, and the setups stack in AC order | The same ACs run at least three times (worker, builder review, integrated proof): stacked setups collide on rerun and would leave test reservations in the user's `dev.db` | Each mutating AC script runs the real API build on `:3102` against a temporary copy of `dev.db`, creates its own setup there, and routes the page's `/api` calls to it. The UI stays on `:5173` | plan.md Acceptance criteria |
+| 2026-12-15 | S1 | Tests first lists 13 tests; the DTO uses the date validators of `DayQueryDto` | The "no overlapping busy row *of the room*" rule had no test of its own; the validators can be inherited | Accepted: one extra test ("ignores busy rows of other rooms"); `RoomSearchQueryDto extends DayQueryDto` | plan.md Design |
+| 2026-12-15 | S1 | `reservation-rules.ts` gets the two `VIOLATIONS` kinds and nothing else | Its 30-minute and 4-hour constants are private, and `checkRoomSearch` needs both | Accepted: `STEP_MINUTES` and `MAX_MINUTES` are repeated in `room-search.rules.ts`. Business hours are not repeated; they come through `checkNewReservation` | plan.md Design; knowledge/architecture/config.md |
+| 2026-12-15 | S2 | D8: export `CONFLICT_MESSAGE` and `isConflict` from `AgendaPage.tsx` | oxlint warns `react(only-export-components)` on the exported function; lint still exits 0 | Accepted as planned. Moving both exports to a non-component file would clear the warning | plan.md D8 |
+| 2026-12-15 | S2 | A form with people, duration and date; no submit control is specified | A choice was needed for when the search runs | Accepted: it runs as the user types, and no request is sent until R1 and R14 pass | plan.md Design; knowledge/architecture/exports.md |
+| 2026-12-15 | S2 (proof) | AC-06: the open duration select lists the 8 values | Headless Chrome does not draw an open native `<select>` | Accepted: the script asserts the options from the DOM and sets `size=8` on the real select for the screenshot only | plan.md AC-06 |
+| 2026-12-15 | ship | D11: `README.md`'s uncommitted change is left alone | The user asked to commit it after the proof | Shipped as its own commit (how to run the API unit tests) | plan.md D11 |

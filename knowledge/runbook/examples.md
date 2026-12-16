@@ -72,3 +72,15 @@ curl -s http://localhost:3001/api/resources
 - Tempo TraceQL: `{resource.service.name="scheduler-api"}`
 - Loki: `{service_name="scheduler-api"} | severity_text=~"warn|error"`
 - Prometheus: `reservations_created_total`, `reservations_conflicts_total`, `reservations_cancelled_total` (label `resource_type`); `http_server_request_duration_seconds_count` (labels `http_route`, `http_request_method`, `http_response_status_code`).
+
+## Search rooms that fit a group
+```
+curl -s -H "X-User-Id: $USER_ID" "http://localhost:3001/api/rooms/search?people=5&duration=60&date=2026-12-16"
+```
+→ 200 `{ "outcome": "FOUND", "largestCapacity": 40, "rooms": [{ "id", "name", "capacity", "location", "blocks": [{ "start", "end" }] }] }`. On the seed with a free day: Sala Caatinga (6), Sala Atlântico (8), Sala Cerrado (12), Auditório Amazônia (40), each with 23 blocks of 1 h from 08:00 to 20:00. `people=50` → `outcome: "NO_ROOM_FITS"`; fitting rooms with no free block → `outcome: "NO_FREE_BLOCK"`; both with `rooms: []`.
+
+| query | Result |
+|---|---|
+| `people=0` | 400 `people must not be less than 1` |
+| `duration=300` or `duration=45` | 400 `Duration must be between 30 minutes and 4 hours, in 30-minute steps` |
+| `date` before today | 422 `The search date cannot be in the past` |

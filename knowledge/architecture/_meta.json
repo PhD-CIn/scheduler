@@ -48,7 +48,7 @@
         "apps/web/src/agenda.ts",
         "apps/web/src/pages/AgendaPage.tsx"
       ],
-      "source_hash": "de2d35035e92",
+      "source_hash": "7a5b22b0faf6",
       "updated": "2026-12-15"
     },
     "dependencies.md": {
@@ -121,7 +121,7 @@
         "infra",
         ".devcontainer"
       ],
-      "source_hash": "9a31cff7fdd9",
+      "source_hash": "942c62d7eed7",
       "updated": "2026-12-15"
     }
   }

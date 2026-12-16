@@ -12,6 +12,7 @@ Global prefix `/api`. Auth is a global `UserGuard`: every route except `@Public(
 | POST | `/api/reservations` | Create a reservation for the current user | X-User-Id |
 | POST | `/api/reservations/:id/cancel` | Cancel own future CONFIRMED reservation (200) | X-User-Id |
 | GET | `/api/me/reservations?scope=upcoming\|past` | Current user's reservations (all statuses); upcoming = `endAt > now` asc, past = `endAt <= now` desc | X-User-Id |
+| GET | `/api/rooms/search?people=&duration=&date=` | Rooms with capacity >= `people` and their free blocks of `duration` minutes on that Sao Paulo day; read-only | X-User-Id |
 | GET | `/api/docs` | Swagger UI (Nest Swagger, not a controller) | public |
 | GET | `/api/docs-json` | Generated OpenAPI JSON (used by the doctor to detect the API) | public |
 
@@ -33,14 +34,26 @@ Checked in this order by `checkNewReservation` / `checkCancellation` (`apps/api/
 
 Every error body is `{ statusCode, error, message, traceId }` (`AllExceptionsFilter`); 5xx hide the message as `Internal server error`.
 
+### Room search rules
+`people` is an integer >= 1 and `date` a strict `YYYY-MM-DD`, else 400 from the `ValidationPipe`. Then `checkRoomSearch` (`apps/api/src/room-search/room-search.rules.ts`):
+
+| Kind | Status | Rule |
+|---|---|---|
+| INVALID_DURATION | 400 | `duration` in minutes, 30 to 240, in 30-minute steps |
+| DATE_IN_THE_PAST | 422 | `date` is today or later in America/Sao_Paulo |
+
+`findRoomOptions` offers every 30-minute start that `checkNewReservation` accepts and that overlaps no CONFIRMED reservation of the room. Rooms without a capacity or without a free block are left out; the rest are sorted by capacity, then name. The response is `{ outcome, largestCapacity, rooms }` with `outcome` `FOUND`, `NO_ROOM_FITS` or `NO_FREE_BLOCK`; `rooms` is empty unless `FOUND`.
+
 ### Booking flow (end to end)
-One call creates a reservation: `POST /api/reservations`.
+One call creates a reservation: `POST /api/reservations`. Both `/agenda` and `/encontrar-sala` book through it.
 
 Web (`apps/web`):
 1. `/agenda`: pick a resource and a date → `GET /api/resources/:id/reservations?date=` → `buildSlots` (`agenda.ts`) shows 24 slots of 30 minutes, 08:00–20:00, each booked, free or past.
 2. Click a free slot, pick the end from `endOptions`: at most 4 h, not after 20:00, not past the next reservation.
 3. `createReservation` (`api/client.ts`) sends `POST /api/reservations` with header `X-User-Id` (user chosen in the header selector) and body `{ resourceId, start, end }` as UTC ISO strings. `/api` reaches the API through the Vite proxy (dev) or nginx (Docker).
 4. On settle the agenda invalidates the `reservations` queries; on 409 it shows "Este horário acabou de ser reservado por outra pessoa." (`pages/AgendaPage.tsx`).
+
+From `/encontrar-sala` (`pages/RoomFinderPage.tsx`): the search runs as the user types (`GET /api/rooms/search`, no request until people and date are valid), a click on a free block opens an inline confirmation, and "Confirmar" calls the same `createReservation`. Its query key is under `reservations`, so the same invalidation refreshes the results; a 409 shows the agenda's conflict message.
 
 API (`apps/api`):
 1. `UserGuard` resolves `X-User-Id` to a user, else 401.
@@ -67,6 +80,7 @@ Not a messaging surface; OTLP to the `lgtm` stack, service name `scheduler-api`.
 |---|---|
 | `/recursos` | Resources list with filter Todos / Salas / Equipamentos; link to the agenda |
 | `/agenda?resourceId=&date=` | Day agenda of one resource: 30-minute slots 08:00–20:00, book a free slot and pick the end |
+| `/encontrar-sala` | Room finder: people, duration and day; fitting rooms with their free blocks, book a block after a confirmation |
 | `/minhas-reservas` | My reservations, tabs Próximas / Anteriores, cancel |
 | `*` | Redirects to `/recursos` |
 

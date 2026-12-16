@@ -19,3 +19,6 @@
 | Agenda | Web screen `/agenda`: one resource's slots for one day | auto |
 | Almoxarifado | Stockroom; location of the seeded equipment ("Almoxarifado – Térreo") | auto |
 | Software Factory | The course this project is the base of | auto |
+| Encontrar sala | Web screen `/encontrar-sala`: finds the rooms that fit a group and books one of their free blocks | auto |
+| Block | A start–end range of the requested duration, on a 30-minute boundary, during which a room is free; returned by `GET /api/rooms/search` | auto |
+| Outcome | Result kind of a room search: `FOUND`, `NO_ROOM_FITS` (no room holds the group) or `NO_FREE_BLOCK` (rooms fit, none is free) | auto |

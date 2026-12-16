@@ -12,7 +12,7 @@
       "sources": [
         "apps/api/src"
       ],
-      "source_hash": "e0f961f01da0",
+      "source_hash": "4b693ea44a15",
       "updated": "2026-12-15"
     },
     "how-to-run.md": {
@@ -58,7 +58,7 @@
         "apps/api/prisma/seed.ts",
         "README.md"
       ],
-      "source_hash": "159c0716b31c",
+      "source_hash": "7bd4dc8fea28",
       "updated": "2026-12-15"
     }
   }

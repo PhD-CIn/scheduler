@@ -5,7 +5,7 @@
   "tasks": {
     "2026-12-15-room-finder": {
       "title": "Room finder by headcount and duration",
-      "status": "proved",
+      "status": "shipped",
       "covers": [
         "room-finder",
         "room-search",
