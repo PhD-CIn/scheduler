@@ -14,8 +14,10 @@ está na label e nos comentários da issue.
 
 ## A cada execução
 
-1. Liste as issues abertas com label `fabrica:*`:
-   `gh issue list --state open --json number,labels --jq '.[] | select(any(.labels[]; .name | startswith("fabrica:"))) | .number'`.
+1. Liste as issues abertas de cada label de `x-scheduler.labels`. O filtro
+   `--label` roda no GitHub, e o `--limit` alto evita o corte padrão de 30
+   issues:
+   `gh issue list --state open --label "<label>" --limit 1000 --json number`.
 2. Para cada issue, faça **um** passo:
    - **Label de estágio:** despache o `task-worker` com o número da issue, o
      prompt do estágio e o motivo de uma volta, se houver.
