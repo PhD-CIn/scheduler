@@ -1,7 +1,7 @@
 // AC-01: with "Minhas reservas" open, the same reservation is cancelled through the API;
 // clicking "Cancelar" in the stale screen makes the API refuse (422) and the screen shows its message in pt-BR.
 // Run: node <this file>  (app on http://localhost:5173, API on 3001)
-const { chromium } = require('/private/tmp/claude-501/s/740353852420/scratchpad/pw/node_modules/playwright-core');
+const { chromium } = require('playwright');
 const path = require('node:path');
 
 const API = 'http://localhost:3001/api';
@@ -24,7 +24,7 @@ const call = async (method, route, userId, body) => {
   const made = await call('POST', '/reservations', me.id, { resourceId: rooms.json[0].id, start: at('10:00'), end: at('11:00') });
   if (made.status !== 201) throw new Error(`setup failed: ${made.status} ${JSON.stringify(made.json)}`);
 
-  const browser = await chromium.launch({ channel: 'chrome' });
+  const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1000, height: 700 } });
   try {
     await page.addInitScript((id) => localStorage.setItem('scheduler.userId', id), me.id);
