@@ -62,3 +62,18 @@ jobs:
           tar -xzf "skill-validator_${v}_linux_amd64.tar.gz" skill-validator
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
       - run: skill-validator check --strict --emit-annotations factory/skills
+
+  factory:
+    name: Factory definition
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Open Factory Spec schemas (factory/.schemas) plus the cross-file rules of SPEC.md §5.
+      - run: pnpm factory:validate

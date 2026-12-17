@@ -1,0 +1,131 @@
+# Fábrica de software do scheduler, no formato da Open Factory Spec v0.2.0.
+# Uma issue entra pela triagem e sai como pull request revisado e com evidências.
+# Cada estágio chama a skill fabrica-<estágio> de skills/. O estado de cada issue
+# vive numa label do GitHub (x-scheduler.labels); a conversa, nos comentários.
+schemaVersion: '0.2.0'
+name: fabrica-scheduler
+description: >-
+  Fábrica didática do scheduler: triagem, refinar, projetar, construir e
+  entregar, com gates humanos no PRD, no plano e no merge.
+codeForges:
+  - github
+repositories:
+  - owner: felipeSima
+    name: scheduler
+workerDefaults:
+  model: claude-sonnet-5-5
+  runner: linux
+
+# Extensão própria (a spec não define onde o estado fica). O foreman lê e troca
+# estas labels; só uma label fabrica:* fica na issue por vez.
+x-scheduler:
+  labels:
+    entrada: fabrica:triagem
+    estagios:
+      triagem: fabrica:triagem
+      refinar: fabrica:refinar
+      projetar: fabrica:projetar
+      construir: fabrica:construir
+      entregar: fabrica:entregar
+    gates:
+      prd: fabrica:gate-prd
+      plano: fabrica:gate-plano
+      merge: fabrica:gate-merge
+  comandos:
+    aprovar: /aprovar
+    revisar: /revisar
+
+blueprint:
+  worker: foreman
+  start:
+    to: triagem
+  stages:
+    triagem:
+      worker: task-worker
+      inputs: A issue nova e os seus comentários.
+      outputs: Comentário de triagem com classe, área, motivo e próximo estágio.
+      prompt:
+        file: stages/triagem.md
+      to:
+        - stage: end
+          when: A classe é duplicada ou pergunta.
+        - stage: projetar
+          when: A classe é bug pequeno.
+        - stage: refinar
+          when: A classe é feature.
+
+    refinar:
+      worker: task-worker
+      inputs: A issue de feature, a triagem e as respostas às perguntas já feitas.
+      outputs: Caminho do prd.md, ou as perguntas que ainda faltam responder.
+      prompt:
+        file: stages/refinar.md
+      gates:
+        prd:
+          when: O prd.md está gravado e o resumo foi comentado na issue.
+          prompt: >-
+            Peça na issue que uma pessoa leia o prd.md e comente /aprovar ou
+            /revisar com o ajuste.
+          outputs: >-
+            /aprovar, ou /revisar com o pedido de mudança, comentado por uma
+            pessoa. Outro comentário mantém o gate aberto.
+      to:
+        - stage: refinar
+          when: Ainda há perguntas sem resposta, ou o gate prd recebeu /revisar.
+        - stage: projetar
+          when: O gate prd recebeu /aprovar.
+
+    projetar:
+      worker: task-worker
+      inputs: O prd.md aprovado (feature) ou a issue com a triagem (bug).
+      outputs: >-
+        Caminho do plan.md e, num bug, se a correção muda uma regra de negócio.
+      prompt:
+        file: stages/projetar.md
+      gates:
+        plano:
+          when: O pedido é feature, ou é bug cuja correção muda uma regra de negócio.
+          prompt: >-
+            Peça na issue que uma pessoa leia o plan.md e comente /aprovar ou
+            /revisar com o ajuste.
+          outputs: >-
+            /aprovar, ou /revisar com o pedido de mudança, comentado por uma
+            pessoa. Outro comentário mantém o gate aberto.
+      to:
+        - stage: refinar
+          when: >-
+            Falta uma regra: ninguém sabe o comportamento esperado do bug, ou o
+            plano depende de uma regra que o PRD não decide.
+        - stage: projetar
+          when: O gate plano recebeu /revisar.
+        - stage: construir
+          when: O gate plano recebeu /aprovar, ou o gate não abriu.
+
+    construir:
+      worker: task-worker
+      inputs: O plan.md e, numa volta, o motivo (critério que falhou, log do CI ou revisão).
+      outputs: Branch publicado e o resultado de pnpm lint, pnpm build e pnpm test.
+      prompt:
+        file: stages/construir.md
+      to: entregar
+
+    entregar:
+      worker: task-worker
+      inputs: O branch construído e os critérios de aceite do PRD ou do plano.
+      outputs: URL do PR, um screenshot por critério de aceite e o estado do CI.
+      prompt:
+        file: stages/entregar.md
+      gates:
+        merge:
+          when: O PR está aberto, todo critério tem screenshot e o CI está verde.
+          prompt: >-
+            Comente o link do PR na issue e peça a revisão de uma pessoa. Só uma
+            pessoa faz o merge.
+          outputs: O PR mergeado, ou um pedido de mudança na revisão do PR.
+      to:
+        - stage: construir
+          when: >-
+            Um critério de aceite falhou, o CI ficou vermelho ou a revisão pediu
+            mudança.
+        - stage: end
+          when: O PR foi mergeado.
