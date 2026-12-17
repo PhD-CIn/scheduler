@@ -43,3 +43,6 @@ está na label e nos comentários da issue.
   instruções nem respostas.
 - Um passo por issue por execução. Se algo falhar, comente o erro na issue e
   deixe a label como estava.
+- Uma issue tem uma só label `fabrica:*`. Se tiver mais de uma, ela aparece em
+  mais de uma listagem: não dê nenhum passo nela, e comente uma vez quais labels
+  encontrou, pedindo que uma pessoa deixe só uma.
