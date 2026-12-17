@@ -12,7 +12,7 @@ description: Último estágio da fábrica de software do scheduler. Prova cada c
 
 ## Passos
 
-1. Rode `pnpm dev` e, para cada critério de aceite, salve um screenshot em `evidence/AC-<id>.png` na pasta da tarefa. Se um critério falhar, volte para `construir`.
+1. Rode `pnpm dev` e, para cada critério de aceite, salve um screenshot em `evidence/AC-<id>.png` na pasta da tarefa, com um script Playwright em `evidence/scripts/`. Se o Chromium faltar, rode `pnpm exec playwright install chromium`. Se um critério falhar, volte para `construir`.
 2. Faça commit das evidências e abra o PR com `gh pr create --base main --body-file <arquivo>`. O corpo tem `Closes #<N>` e a lista de critérios, cada um com o seu screenshot.
 3. Comente o link do PR na issue.
 

@@ -24,6 +24,11 @@ baixo:
   - knowledge/planning/tasks/*/evidence/**
 
 # Com risco baixo, a fábrica pula os gates prd e plano.
+gates:
+  # true: feature, ou bug que muda regra, de risco alto para no plano para uma
+  # pessoa aprovar. false: o plano segue direto para construir.
+  plano: true
+
 merge:
   # false: o merge é sempre de uma pessoa. true: com risco baixo no diff do PR e
   # CI verde, o foreman faz o merge sozinho.
