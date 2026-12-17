@@ -11,7 +11,7 @@ description: Estágio de construção da fábrica de software do scheduler. Impl
 
 ## Passos
 
-1. Crie o branch a partir de `main` e rode `pnpm install`. Se `apps/api/dev.db` não existir, rode `pnpm db:setup`.
+1. Use o branch `fabrica/issue-<N>-<slug>` da issue (crie a partir de `main` se não existir) e rode `pnpm install`. Se `apps/api/dev.db` não existir, rode `pnpm db:setup`.
 2. Para cada fatia, escreva primeiro o teste que falha em `apps/api/test/` e depois o código. No front, confira a tela com `pnpm dev`.
 3. Rode `pnpm lint`, `pnpm build` e `pnpm test`. Os três precisam passar.
 4. Faça um commit por fatia com `Refs #<N>` na mensagem e publique o branch.
