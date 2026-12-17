@@ -33,9 +33,9 @@ Você recebe um destes pedidos (o comando `/fabrica run`):
 2. Liste também as issues **fechadas** com label `fabrica:*` e tire a label: o
    merge fecha a issue antes de você passar por ela.
 3. Leve cada issue de estágio em estágio, com até `x-scheduler.paralelo` issues
-   em paralelo, até ela parar: num gate sem resposta, no fim, num erro ou no
-   limite de voltas. Não pergunte a ninguém entre um estágio e outro. Em cada
-   estágio:
+   em paralelo, até ela parar: num gate sem resposta, esperando respostas de
+   uma pessoa, no fim, num erro ou no limite de voltas. Não pergunte a ninguém
+   entre um estágio e outro. Em cada estágio:
    - **Label de estágio:** despache um subagente com o prompt de
      `factory/workers/task-worker/worker.md`, o de `factory/stages/<estágio>.md`,
      o número da issue e o motivo de uma volta, se houver. Use o modelo de
@@ -45,6 +45,13 @@ Você recebe um destes pedidos (o comando `/fabrica run`):
      um com o prompt de `factory/stages/validar.md`. Comente na issue o
      veredito de cada um. Se algum reprovar, a issue volta para `construir`, e
      os problemas apontados são o motivo da volta.
+   - **Perguntas sem resposta:** se o estágio terminou com perguntas para uma
+     pessoa (o `refinar` quando falta uma regra), mantenha a label do estágio e
+     pare a issue nesta execução. Numa próxima, só despache o estágio de novo se
+     houver um comentário de uma conta de `x-scheduler.pessoas` depois das
+     perguntas; senão, a issue continua parada. Os comentários da própria
+     fábrica (que começam com `Fábrica:` ou com um título `###` de estágio)
+     não contam como resposta: eles saem da mesma conta da pessoa.
    - **Label de gate:** procure, depois do seu pedido de aprovação, um
      `/aprovar` ou `/revisar` escrito por uma conta de `x-scheduler.pessoas`.
      Sem resposta, a issue para aqui. No gate `merge`, olhe o estado do PR.
