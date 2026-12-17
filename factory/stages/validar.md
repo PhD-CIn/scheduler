@@ -7,10 +7,14 @@ corrige é o `construir`.
 
 ## Passos
 
-1. Leia a issue (`gh issue view <N> --comments`), o `plan.md` e, numa feature,
+1. Abra o código da issue sem criar branch local:
+   `git fetch origin && git switch --detach origin/fabrica/issue-<N>-<slug>`.
+   Você só lê, e as três revisões rodam ao mesmo tempo: o Git deixa um branch
+   aberto em uma worktree só.
+2. Leia a issue (`gh issue view <N> --comments`), o `plan.md` e, numa feature,
    o `prd.md` da pasta da tarefa.
-2. Leia o diff: `git diff origin/main...HEAD`.
-3. Siga o prompt da sua revisão e devolva o veredito ao foreman. Quem comenta
+3. Leia o diff: `git diff origin/main...HEAD`.
+4. Siga o prompt da sua revisão e devolva o veredito ao foreman. Quem comenta
    na issue é o foreman, com as três revisões juntas.
 
 ## Veredito
