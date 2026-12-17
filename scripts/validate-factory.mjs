@@ -175,6 +175,8 @@ if (riskName) {
     }
     if (typeof risk.merge?.automatico !== 'boolean')
       fail(riskFile, 'merge.automatico must be true or false');
+    if (typeof risk.gates?.plano !== 'boolean')
+      fail(riskFile, 'gates.plano must be true or false');
   }
 }
 

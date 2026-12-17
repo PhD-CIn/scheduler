@@ -5,8 +5,9 @@
 schemaVersion: '0.2.0'
 name: fabrica-scheduler
 description: >-
-  Fábrica didática do scheduler: triagem, refinar, projetar, construir e
-  entregar, com gates humanos no PRD, no plano e no merge.
+  Fábrica didática do scheduler: triagem, refinar, projetar, construir,
+  validar (revisões de código, UX e segurança) e entregar, com gates humanos no
+  PRD, no plano e no merge.
 codeForges:
   - github
 repositories:
@@ -25,7 +26,11 @@ x-scheduler:
     - felipeSima
   # Quantas issues o /fabrica run leva em paralelo, cada uma com os seus subagentes.
   paralelo: 3
-  # Mapa de risco: o que é baixo ou alto risco, e se o merge de baixo risco é automático.
+  # Quantas vezes uma issue pode voltar para construir antes de parar e pedir que
+  # uma pessoa decida. Evita um laço sem fim entre construir e validar.
+  voltas: 3
+  # Mapa de risco: o que é baixo ou alto risco, se o gate do plano abre e se o
+  # merge de baixo risco é automático.
   risco: risco.yaml
   labels:
     entrada: fabrica:triagem
@@ -34,6 +39,7 @@ x-scheduler:
       refinar: fabrica:refinar
       projetar: fabrica:projetar
       construir: fabrica:construir
+      validar: fabrica:validar
       entregar: fabrica:entregar
     gates:
       prd: fabrica:gate-prd
@@ -98,8 +104,8 @@ blueprint:
       gates:
         plano:
           when: >-
-            O risco é alto, e o pedido é feature ou bug cuja correção muda uma
-            regra de negócio.
+            gates.plano é true em risco.yaml, o risco é alto, e o pedido é
+            feature ou bug cuja correção muda uma regra de negócio.
           prompt: >-
             Peça na issue que uma pessoa leia o plan.md e comente /aprovar ou
             /revisar com o ajuste.
@@ -122,11 +128,25 @@ blueprint:
       outputs: Branch publicado e o resultado de pnpm lint, pnpm build e pnpm test.
       prompt:
         file: stages/construir.md
-      to: entregar
+      to: validar
+
+    validar:
+      worker: task-worker
+      inputs: O branch construído, o plan.md e, numa feature, o prd.md.
+      outputs: >-
+        O veredito das três revisões (código, UX e segurança), cada uma
+        aprovado ou reprovado, com os problemas que bloqueiam.
+      prompt:
+        file: stages/validar.md
+      to:
+        - stage: construir
+          when: Alguma das três revisões reprovou.
+        - stage: entregar
+          when: As três revisões aprovaram.
 
     entregar:
       worker: task-worker
-      inputs: O branch construído e os critérios de aceite do PRD ou do plano.
+      inputs: O branch validado e os critérios de aceite do PRD ou do plano.
       outputs: URL do PR, um screenshot por critério de aceite e o estado do CI.
       prompt:
         file: stages/entregar.md
