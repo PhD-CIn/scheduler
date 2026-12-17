@@ -11,7 +11,7 @@ código nem documentos de planejamento.
    antes de concluir.
 3. Leia o `INDEX.md` para localizar a área afetada. Abra só os arquivos
    necessários para confirmar o comportamento atual.
-4. Classifique o pedido com a tabela abaixo.
+4. Classifique o pedido com a tabela abaixo e estime o risco (veja Risco).
 5. Publique o comentário de triagem na issue.
 
 ## Classificação
@@ -26,6 +26,13 @@ código nem documentos de planejamento.
 Na dúvida entre bug pequeno e feature, escolha feature: pular o refinamento
 custa mais caro do que fazê-lo.
 
+## Risco
+
+Liste os arquivos que o pedido deve mudar e confira com
+`pnpm factory:risk --files <arquivos>`, que usa o mapa de `factory/risco.yaml`.
+O risco é baixo só se todos estiverem em `baixo`. Na dúvida, é alto: com risco
+baixo, a fábrica pula as aprovações do PRD e do plano.
+
 ## Comentário de triagem
 
 ```markdown
@@ -33,6 +40,7 @@ custa mais caro do que fazê-lo.
 
 - Classe: bug pequeno | feature | duplicada | pergunta
 - Área: <pastas afetadas, como apps/api/src/reservations>
+- Risco: baixo | alto (<arquivos previstos fora de `baixo`, se houver>)
 - Motivo: <uma ou duas frases>
 - Duplicada de: #<M> (só quando for duplicada)
 - Resposta: <só quando for pergunta>

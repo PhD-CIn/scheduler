@@ -23,6 +23,10 @@ x-scheduler:
   # os comentários delas contam (respostas, /aprovar, /revisar).
   pessoas:
     - felipeSima
+  # Quantas issues o /fabrica run leva em paralelo, cada uma com os seus subagentes.
+  paralelo: 3
+  # Mapa de risco: o que é baixo ou alto risco, e se o merge de baixo risco é automático.
+  risco: risco.yaml
   labels:
     entrada: fabrica:triagem
     estagios:
@@ -47,7 +51,9 @@ blueprint:
     triagem:
       worker: task-worker
       inputs: A issue nova e os seus comentários.
-      outputs: Comentário de triagem com classe, área, motivo e próximo estágio.
+      outputs: >-
+        Comentário de triagem com classe, área, risco (baixo ou alto, pelo
+        risco.yaml), motivo e próximo estágio.
       prompt:
         file: stages/triagem.md
       to:
@@ -66,7 +72,9 @@ blueprint:
         file: stages/refinar.md
       gates:
         prd:
-          when: O prd.md está gravado e o resumo foi comentado na issue.
+          when: >-
+            O prd.md está gravado, o resumo foi comentado na issue e o risco é
+            alto.
           prompt: >-
             Peça na issue que uma pessoa leia o prd.md e comente /aprovar ou
             /revisar com o ajuste.
@@ -77,18 +85,21 @@ blueprint:
         - stage: refinar
           when: Ainda há perguntas sem resposta, ou o gate prd recebeu /revisar.
         - stage: projetar
-          when: O gate prd recebeu /aprovar.
+          when: O gate prd recebeu /aprovar, ou o PRD está pronto e o gate não abriu.
 
     projetar:
       worker: task-worker
       inputs: O prd.md aprovado (feature) ou a issue com a triagem (bug).
       outputs: >-
-        Caminho do plan.md e, num bug, se a correção muda uma regra de negócio.
+        Caminho do plan.md, o risco confirmado pelos arquivos do plano e, num
+        bug, se a correção muda uma regra de negócio.
       prompt:
         file: stages/projetar.md
       gates:
         plano:
-          when: O pedido é feature, ou é bug cuja correção muda uma regra de negócio.
+          when: >-
+            O risco é alto, e o pedido é feature ou bug cuja correção muda uma
+            regra de negócio.
           prompt: >-
             Peça na issue que uma pessoa leia o plan.md e comente /aprovar ou
             /revisar com o ajuste.
@@ -121,7 +132,10 @@ blueprint:
         file: stages/entregar.md
       gates:
         merge:
-          when: O PR está aberto, todo critério tem screenshot e o CI está verde.
+          when: >-
+            O PR está aberto, todo critério tem screenshot, o CI está verde e o
+            merge não é automático: risco.yaml tem merge.automatico falso, ou
+            pnpm factory:risk dá risco alto no diff do PR.
           prompt: >-
             Comente o link do PR na issue e peça a revisão de uma pessoa. Só uma
             pessoa faz o merge.
@@ -132,4 +146,4 @@ blueprint:
             Um critério de aceite falhou, o CI ficou vermelho ou a revisão pediu
             mudança.
         - stage: end
-          when: O PR foi mergeado.
+          when: O PR foi mergeado, por uma pessoa ou pelo merge automático.

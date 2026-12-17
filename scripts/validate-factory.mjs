@@ -156,6 +156,28 @@ for (const name of dirs(join(root, 'automations'))) {
     fail(file, `stage "${automation.stage}" is not in the blueprint`);
 }
 
+// Risk map (x-scheduler.risco): pattern lists and the merge switch.
+const riskName = factory['x-scheduler']?.risco;
+if (riskName) {
+  const riskFile = resolve(root, riskName);
+  if (!existsSync(riskFile))
+    fail(factoryFile, `x-scheduler.risco: "${riskName}" does not exist`);
+  else {
+    const risk = parse(readFileSync(riskFile, 'utf8')) ?? {};
+    for (const key of ['alto', 'baixo']) {
+      const list = risk[key];
+      if (
+        !Array.isArray(list) ||
+        list.length === 0 ||
+        list.some((p) => typeof p !== 'string' || !p.trim())
+      )
+        fail(riskFile, `${key} must be a non-empty list of path patterns`);
+    }
+    if (typeof risk.merge?.automatico !== 'boolean')
+      fail(riskFile, 'merge.automatico must be true or false');
+  }
+}
+
 // Issue templates of the repository: a new issue may only carry the factory's entry label.
 const entry = factory['x-scheduler']?.labels?.entrada;
 const templateDir = resolve(root, '..', '.github', 'ISSUE_TEMPLATE');

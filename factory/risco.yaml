@@ -1,0 +1,30 @@
+# Mapa de risco da fábrica. Um pedido é de risco baixo só se todo arquivo que ele
+# muda casa com um padrão de `baixo` e com nenhum de `alto`. Qualquer outro
+# arquivo torna o risco alto: um caminho esquecido aqui falha para o lado seguro.
+# Confira com: pnpm factory:risk (diff do branch atual contra origin/main).
+#
+# Padrões: ** casa qualquer caminho, * casa um nome sem /.
+
+# Sempre risco alto, mesmo que também case com `baixo`. A fábrica e as instruções
+# dos agentes ficam aqui para que ela não afrouxe as próprias regras sozinha.
+alto:
+  - factory/**
+  - .claude/**
+  - .github/**
+  - '**/CLAUDE.md'
+
+baixo:
+  # Documentação
+  - '**/*.md'
+  # Só testes da API
+  - apps/api/test/**
+  # Estilos do front
+  - apps/web/**/*.css
+  # Evidências que o estágio entregar grava na pasta da tarefa (screenshots)
+  - knowledge/planning/tasks/*/evidence/**
+
+# Com risco baixo, a fábrica pula os gates prd e plano.
+merge:
+  # false: o merge é sempre de uma pessoa. true: com risco baixo no diff do PR e
+  # CI verde, o foreman faz o merge sozinho.
+  automatico: false
