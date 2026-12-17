@@ -1,0 +1,64 @@
+# Quality gate of the factory: every pull request and every push to main must pass
+# these jobs before a person reviews and merges.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    name: Lint, build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      # Reads the pnpm version from packageManager in package.json.
+      - uses: pnpm/action-setup@v4
+      # Node 22: package.json requires it, and Prisma fails on Node 21.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm build
+      - run: pnpm test
+
+  docker:
+    name: Docker images
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build api web
+
+  skills:
+    name: Factory skills
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SKILL_VALIDATOR_VERSION: 1.8.0
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install skill-validator
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="$SKILL_VALIDATOR_VERSION"
+          gh release download "v$v" -R agent-ecosystem/skill-validator -D "$RUNNER_TEMP" \
+            -p "skill-validator_${v}_linux_amd64.tar.gz" -p "skill-validator_${v}_checksums.txt"
+          cd "$RUNNER_TEMP"
+          grep "linux_amd64.tar.gz" "skill-validator_${v}_checksums.txt" | sha256sum -c -
+          tar -xzf "skill-validator_${v}_linux_amd64.tar.gz" skill-validator
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - run: skill-validator check --strict --emit-annotations factory/skills
