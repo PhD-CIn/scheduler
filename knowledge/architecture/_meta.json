@@ -1,0 +1,128 @@
+{
+  "area": "architecture",
+  "files": {
+    "overview.md": {
+      "covers": [
+        "overview",
+        "purpose",
+        "c4-context",
+        "containers",
+        "monorepo",
+        "nestjs",
+        "react",
+        "sqlite",
+        "grafana-lgtm"
+      ],
+      "sources": [
+        "README.md",
+        "package.json",
+        "docker-compose.yml",
+        "apps/api/package.json",
+        "apps/web/package.json",
+        "apps/api/src/main.ts"
+      ],
+      "source_hash": "744743504d5e",
+      "updated": "2026-12-15"
+    },
+    "exports.md": {
+      "covers": [
+        "http-routes",
+        "auth",
+        "x-user-id",
+        "reservation-rules",
+        "error-format",
+        "metrics",
+        "logs",
+        "traces",
+        "ui-routes",
+        "cli",
+        "doctor",
+        "booking-flow"
+      ],
+      "sources": [
+        "apps/api/src",
+        "apps/web/src/main.tsx",
+        "apps/web/src/api/client.ts",
+        "apps/web/src/api/currentUser.ts",
+        "scripts/doctor.mjs",
+        "apps/web/src/agenda.ts",
+        "apps/web/src/pages/AgendaPage.tsx"
+      ],
+      "source_hash": "7a5b22b0faf6",
+      "updated": "2026-12-15"
+    },
+    "dependencies.md": {
+      "covers": [
+        "sqlite",
+        "prisma",
+        "opentelemetry",
+        "otlp",
+        "grafana-lgtm",
+        "api-proxy",
+        "libraries"
+      ],
+      "sources": [
+        "apps/api/package.json",
+        "apps/web/package.json",
+        "apps/api/src/instrumentation.ts",
+        "apps/api/src/prisma.service.ts",
+        "apps/web/vite.config.ts",
+        "apps/web/nginx.conf",
+        "docker-compose.yml"
+      ],
+      "source_hash": "cc0e2cae2865",
+      "updated": "2026-12-15"
+    },
+    "data.md": {
+      "covers": [
+        "data-model",
+        "user",
+        "resource",
+        "reservation",
+        "reservation-status",
+        "migrations",
+        "seed",
+        "prisma-schema"
+      ],
+      "sources": [
+        "apps/api/prisma",
+        "apps/api/src/reservations/reservation.mapper.ts"
+      ],
+      "source_hash": "66c2a4917e88",
+      "updated": "2026-12-15"
+    },
+    "config.md": {
+      "covers": [
+        "env-vars",
+        "database-url",
+        "otel-env",
+        "port",
+        "business-constants",
+        "timezone",
+        "config-files",
+        "docker-compose",
+        "devcontainer"
+      ],
+      "sources": [
+        "package.json",
+        "pnpm-workspace.yaml",
+        ".npmrc",
+        "docker-compose.yml",
+        "apps/api/src/database-url.ts",
+        "apps/api/src/main.ts",
+        "apps/api/src/instrumentation.ts",
+        "apps/api/prisma.config.ts",
+        "apps/api/Dockerfile",
+        "apps/api/nest-cli.json",
+        "apps/api/tsconfig.test.json",
+        "apps/api/src/reservations/reservation-rules.ts",
+        "apps/web/vite.config.ts",
+        "apps/web/nginx.conf",
+        "infra",
+        ".devcontainer"
+      ],
+      "source_hash": "942c62d7eed7",
+      "updated": "2026-12-15"
+    }
+  }
+}

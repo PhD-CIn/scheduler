@@ -5,6 +5,8 @@ import {
   type ReservationScope,
   type Resource,
   type ResourceType,
+  type RoomOption,
+  type RoomSearchResult,
   type User,
 } from './types';
 
@@ -83,6 +85,38 @@ export async function getResourceReservations(
     `/resources/${encodeURIComponent(resourceId)}/reservations?date=${date}`,
   );
   return reservations.map(toReservation);
+}
+
+type RoomSearchResultJson = Omit<RoomSearchResult, 'rooms'> & {
+  rooms: (Omit<RoomOption, 'blocks'> & {
+    blocks: { start: string; end: string }[];
+  })[];
+};
+
+export async function searchRooms(input: {
+  people: number;
+  duration: number;
+  date: string;
+}) {
+  const params = new URLSearchParams({
+    people: String(input.people),
+    duration: String(input.duration),
+    date: input.date,
+  });
+  const result = await request<RoomSearchResultJson>(
+    'GET',
+    `/rooms/search?${params}`,
+  );
+  return {
+    ...result,
+    rooms: result.rooms.map((room) => ({
+      ...room,
+      blocks: room.blocks.map((block) => ({
+        start: new Date(block.start),
+        end: new Date(block.end),
+      })),
+    })),
+  } satisfies RoomSearchResult;
 }
 
 export async function createReservation(input: {

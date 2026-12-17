@@ -1,0 +1,21 @@
+{
+  "area": "glossary",
+  "files": {
+    "terms.md": {
+      "covers": [
+        "terms",
+        "acronyms",
+        "domain"
+      ],
+      "sources": [
+        "apps/api/src",
+        "apps/api/prisma/schema.prisma",
+        "apps/web/src",
+        "docker-compose.yml",
+        "README.md"
+      ],
+      "source_hash": "f1b6c76fd49f",
+      "updated": "2026-12-15"
+    }
+  }
+}

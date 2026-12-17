@@ -7,6 +7,7 @@
     "build": "prisma generate && nest build",
     "dev": "prisma generate && nest start --watch --exec \"node --require ./dist/instrumentation.js\"",
     "start": "node --require ./dist/instrumentation.js dist/main.js",
+    "test": "prisma generate && tsc -p tsconfig.test.json && node --test dist-test/test/*.test.js",
     "db:migrate": "prisma migrate dev",
     "db:seed": "prisma db seed",
     "db:setup": "prisma generate && prisma migrate deploy && prisma db seed",

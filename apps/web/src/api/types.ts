@@ -29,6 +29,25 @@ export interface Reservation {
   cancelledAt: Date | null;
 }
 
+export interface Block {
+  start: Date;
+  end: Date;
+}
+
+export interface RoomOption {
+  id: string;
+  name: string;
+  capacity: number;
+  location: string | null;
+  blocks: Block[];
+}
+
+export interface RoomSearchResult {
+  outcome: 'FOUND' | 'NO_ROOM_FITS' | 'NO_FREE_BLOCK';
+  largestCapacity: number | null;
+  rooms: RoomOption[];
+}
+
 export class ApiError extends Error {
   readonly statusCode: number;
   readonly error: string;

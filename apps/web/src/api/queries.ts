@@ -4,6 +4,7 @@ import {
   getResourceReservations,
   getResources,
   getUsers,
+  searchRooms,
 } from './client';
 import type { ReservationScope, ResourceType } from './types';
 
@@ -24,6 +25,16 @@ export const resourceReservationsQuery = (resourceId: string, date: string) =>
   queryOptions({
     queryKey: [...reservationsKey, 'resource', resourceId, date],
     queryFn: () => getResourceReservations(resourceId, date),
+  });
+
+export const roomSearchQuery = (
+  people: number,
+  duration: number,
+  date: string,
+) =>
+  queryOptions({
+    queryKey: [...reservationsKey, 'room-search', people, duration, date],
+    queryFn: () => searchRooms({ people, duration, date }),
   });
 
 export const myReservationsQuery = (scope: ReservationScope) =>

@@ -1,0 +1,208 @@
+$ git log -1 --oneline
+7ebb4a8 test(api): add the unit test runner and the reservation tests
+
+$ pnpm test
+
+> scheduler@ test /Users/felipesilvalima/Documents/GitHub/scheduler
+> pnpm --filter api test
+
+
+> api@0.0.1 test /Users/felipesilvalima/Documents/GitHub/scheduler/apps/api
+> prisma generate && tsc -p tsconfig.test.json && node --test dist-test/test/*.test.js
+
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma/schema.prisma.
+
+✔ Generated Prisma Client (7.10.1) to ./src/generated/prisma in 42ms
+
+TAP version 13
+# Subtest: checkNewReservation
+    # Subtest: accepts a reservation at the opening and four-hour limits
+    ok 1 - accepts a reservation at the opening and four-hour limits
+      ---
+      duration_ms: 27.832333
+      ...
+    # Subtest: rejects a start outside a 30-minute slot
+    ok 2 - rejects a start outside a 30-minute slot
+      ---
+      duration_ms: 1.698375
+      ...
+    # Subtest: rejects an end outside a 30-minute slot
+    ok 3 - rejects an end outside a 30-minute slot
+      ---
+      duration_ms: 0.128333
+      ...
+    # Subtest: rejects an empty range
+    ok 4 - rejects an empty range
+      ---
+      duration_ms: 0.214333
+      ...
+    # Subtest: rejects an inverted range
+    ok 5 - rejects an inverted range
+      ---
+      duration_ms: 0.093834
+      ...
+    # Subtest: rejects more than four hours
+    ok 6 - rejects more than four hours
+      ---
+      duration_ms: 0.074375
+      ...
+    # Subtest: rejects a start before opening time in Sao Paulo
+    ok 7 - rejects a start before opening time in Sao Paulo
+      ---
+      duration_ms: 0.35175
+      ...
+    # Subtest: rejects an end after closing time in Sao Paulo
+    ok 8 - rejects an end after closing time in Sao Paulo
+      ---
+      duration_ms: 0.88875
+      ...
+    # Subtest: rejects a reservation crossing local midnight
+    ok 9 - rejects a reservation crossing local midnight
+      ---
+      duration_ms: 0.640375
+      ...
+    # Subtest: rejects a start in the past
+    ok 10 - rejects a start in the past
+      ---
+      duration_ms: 0.945625
+      ...
+    # Subtest: rejects a start exactly now
+    ok 11 - rejects a start exactly now
+      ---
+      duration_ms: 0.190584
+      ...
+    1..11
+ok 1 - checkNewReservation
+  ---
+  duration_ms: 35.074125
+  type: 'suite'
+  ...
+# Subtest: checkCancellation
+    # Subtest: accepts a future confirmed reservation owned by the user
+    ok 1 - accepts a future confirmed reservation owned by the user
+      ---
+      duration_ms: 0.121916
+      ...
+    # Subtest: rejects a different user
+    ok 2 - rejects a different user
+      ---
+      duration_ms: 0.213333
+      ...
+    # Subtest: rejects a cancelled reservation
+    ok 3 - rejects a cancelled reservation
+      ---
+      duration_ms: 0.073792
+      ...
+    # Subtest: rejects a reservation that has started
+    ok 4 - rejects a reservation that has started
+      ---
+      duration_ms: 0.060041
+      ...
+    1..4
+ok 2 - checkCancellation
+  ---
+  duration_ms: 0.585875
+  type: 'suite'
+  ...
+# Subtest: businessDayRange
+    # Subtest: returns the Sao Paulo day boundaries as UTC instants
+    ok 1 - returns the Sao Paulo day boundaries as UTC instants
+      ---
+      duration_ms: 0.198125
+      ...
+    1..1
+ok 3 - businessDayRange
+  ---
+  duration_ms: 0.242167
+  type: 'suite'
+  ...
+# (node:37146) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: ReservationsService.create
+    # Subtest: rejects an invalid range before reading the database
+    ok 1 - rejects an invalid range before reading the database
+      ---
+      duration_ms: 3.004542
+      ...
+    # Subtest: rejects an unknown resource before starting a transaction
+    ok 2 - rejects an unknown resource before starting a transaction
+      ---
+      duration_ms: 2.492416
+      ...
+    # Subtest: checks confirmed overlapping reservations and rejects a conflict
+    ok 3 - checks confirmed overlapping reservations and rejects a conflict
+      ---
+      duration_ms: 1.030542
+      ...
+    # Subtest: creates and maps a reservation inside the transaction
+    ok 4 - creates and maps a reservation inside the transaction
+      ---
+      duration_ms: 1.196417
+      ...
+    1..4
+ok 4 - ReservationsService.create
+  ---
+  duration_ms: 8.895583
+  type: 'suite'
+  ...
+# Subtest: ReservationsService.listMine
+    # Subtest: filters and orders upcoming reservations
+    ok 1 - filters and orders upcoming reservations
+      ---
+      duration_ms: 1.075042
+      ...
+    # Subtest: filters and orders past reservations
+    ok 2 - filters and orders past reservations
+      ---
+      duration_ms: 0.414625
+      ...
+    1..2
+ok 5 - ReservationsService.listMine
+  ---
+  duration_ms: 1.653958
+  type: 'suite'
+  ...
+# Subtest: ReservationsService.cancel
+    # Subtest: rejects an unknown reservation without updating it
+    ok 1 - rejects an unknown reservation without updating it
+      ---
+      duration_ms: 0.572584
+      ...
+    # Subtest: rejects another user without updating it
+    ok 2 - rejects another user without updating it
+      ---
+      duration_ms: 0.468667
+      ...
+    # Subtest: rejects a cancelled reservation without updating it
+    ok 3 - rejects a cancelled reservation without updating it
+      ---
+      duration_ms: 1.088375
+      ...
+    # Subtest: rejects a reservation that has started without updating it
+    ok 4 - rejects a reservation that has started without updating it
+      ---
+      duration_ms: 0.572458
+      ...
+    # Subtest: updates a valid reservation and maps the result
+    ok 5 - updates a valid reservation and maps the result
+      ---
+      duration_ms: 0.438792
+      ...
+    1..5
+ok 6 - ReservationsService.cancel
+  ---
+  duration_ms: 3.5275
+  type: 'suite'
+  ...
+1..6
+# tests 27
+# suites 6
+# pass 27
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1349.158083
+[exit 0]

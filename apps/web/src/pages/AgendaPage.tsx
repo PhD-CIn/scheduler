@@ -15,7 +15,7 @@ import { useNow } from '../useNow';
 import styles from './AgendaPage.module.css';
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
-const CONFLICT_MESSAGE =
+export const CONFLICT_MESSAGE =
   'Este horário acabou de ser reservado por outra pessoa.';
 const SLOT_LABEL: Record<Exclude<Slot['kind'], 'booked'>, string> = {
   free: 'Livre',
@@ -206,6 +206,6 @@ function BookingForm({
   );
 }
 
-function isConflict(error: Error) {
+export function isConflict(error: Error) {
   return error instanceof ApiError && error.statusCode === 409;
 }

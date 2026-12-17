@@ -39,6 +39,15 @@ export const VIOLATIONS = {
   },
   RESOURCE_NOT_FOUND: { status: 404, message: 'Resource not found' },
   RESERVATION_NOT_FOUND: { status: 404, message: 'Reservation not found' },
+  INVALID_DURATION: {
+    status: 400,
+    message:
+      'Duration must be between 30 minutes and 4 hours, in 30-minute steps',
+  },
+  DATE_IN_THE_PAST: {
+    status: 422,
+    message: 'The search date cannot be in the past',
+  },
 } as const satisfies Record<string, { status: number; message: string }>;
 
 export type RuleViolation = { kind: keyof typeof VIOLATIONS };

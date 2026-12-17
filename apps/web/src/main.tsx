@@ -6,6 +6,7 @@ import { Layout } from './components/Layout';
 import { AgendaPage } from './pages/AgendaPage';
 import { MyReservationsPage } from './pages/MyReservationsPage';
 import { ResourcesPage } from './pages/ResourcesPage';
+import { RoomFinderPage } from './pages/RoomFinderPage';
 import './index.css';
 
 const queryClient = new QueryClient({
@@ -20,6 +21,7 @@ createRoot(document.getElementById('root')!).render(
           <Route element={<Layout />}>
             <Route path="recursos" element={<ResourcesPage />} />
             <Route path="agenda" element={<AgendaPage />} />
+            <Route path="encontrar-sala" element={<RoomFinderPage />} />
             <Route path="minhas-reservas" element={<MyReservationsPage />} />
             <Route path="*" element={<Navigate to="/recursos" replace />} />
           </Route>

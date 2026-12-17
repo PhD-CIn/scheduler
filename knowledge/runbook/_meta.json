@@ -1,0 +1,65 @@
+{
+  "area": "runbook",
+  "files": {
+    "openapi.yaml": {
+      "covers": [
+        "api-contract",
+        "openapi",
+        "http-routes",
+        "schemas",
+        "error-responses"
+      ],
+      "sources": [
+        "apps/api/src"
+      ],
+      "source_hash": "4b693ea44a15",
+      "updated": "2026-12-15"
+    },
+    "how-to-run.md": {
+      "covers": [
+        "how-to-run",
+        "setup",
+        "dev",
+        "codespaces",
+        "docker",
+        "build",
+        "test",
+        "lint",
+        "database",
+        "deploy"
+      ],
+      "sources": [
+        "package.json",
+        "apps/api/package.json",
+        "apps/web/package.json",
+        "docker-compose.yml",
+        "apps/api/Dockerfile",
+        "apps/web/Dockerfile",
+        ".devcontainer",
+        "README.md"
+      ],
+      "source_hash": "96ba8d87f866",
+      "updated": "2026-12-15"
+    },
+    "examples.md": {
+      "covers": [
+        "examples",
+        "curl",
+        "create-reservation",
+        "conflict",
+        "cancel",
+        "rule-violations",
+        "grafana-queries"
+      ],
+      "sources": [
+        "apps/api/test",
+        "apps/api/src/reservations/reservation.dto.ts",
+        "apps/api/src/common/error.dto.ts",
+        "apps/api/prisma/seed.ts",
+        "README.md"
+      ],
+      "source_hash": "7bd4dc8fea28",
+      "updated": "2026-12-15"
+    }
+  }
+}
