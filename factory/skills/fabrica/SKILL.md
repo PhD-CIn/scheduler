@@ -1,6 +1,6 @@
 ---
 name: fabrica
-description: Roda a fábrica de software do scheduler. Dá um passo em cada issue com label fabrica:*, com um subagente por estágio. Use com /fabrica run, /fabrica run <número da issue> ou /fabrica run <pedido em texto livre>.
+description: Roda a fábrica de software do scheduler. Leva cada issue com label fabrica:* de estágio em estágio, um subagente por estágio, até parar num gate. Use com /fabrica run, /fabrica run <número da issue> ou /fabrica run <pedido em texto livre>.
 ---
 
 # Fábrica
@@ -16,7 +16,7 @@ Use Node 22 nos comandos do projeto: o Prisma falha no Node 21.
 
 ## Pronto quando
 
-- Cada issue andou um passo, ou ficou como estava com o motivo comentado na issue.
+- Cada issue parou num gate, no fim ou no limite de voltas, ou ficou como estava com o motivo comentado na issue.
 - O quadro final mostra a label de cada issue e o que espera por uma pessoa.
 
 Regras da fábrica: só o foreman muda labels, e ninguém além de uma pessoa

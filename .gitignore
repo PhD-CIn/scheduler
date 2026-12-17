@@ -12,3 +12,6 @@ apps/api/src/generated
 
 # Local corporate CA for TLS-intercepting proxies; never commit it
 infra/certs/*.crt
+
+# Worktrees the factory subagents create; the foreman removes them after each stage
+.claude/worktrees/
