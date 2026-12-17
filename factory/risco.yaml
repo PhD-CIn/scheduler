@@ -20,6 +20,8 @@ baixo:
   - apps/api/test/**
   # Estilos do front
   - apps/web/**/*.css
+  # Evidências que o estágio entregar grava na pasta da tarefa (screenshots)
+  - knowledge/planning/tasks/*/evidence/**
 
 # Com risco baixo, a fábrica pula os gates prd e plano.
 merge:

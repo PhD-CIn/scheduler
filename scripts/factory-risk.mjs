@@ -34,7 +34,13 @@ const files =
     ? args.slice(1)
     : execFileSync(
         'git',
-        ['diff', '--name-only', `${args[0] ?? 'origin/main'}...HEAD`],
+        // --no-renames lists a rename as delete + add, so the source path is classified too.
+        [
+          'diff',
+          '--name-only',
+          '--no-renames',
+          `${args[0] ?? 'origin/main'}...HEAD`,
+        ],
         {
           encoding: 'utf8',
         },
