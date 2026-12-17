@@ -44,7 +44,7 @@ export function endOptions(
     start.getTime() + MAX_DURATION_MINUTES * MINUTE_MS,
     atBusinessTime(date, CLOSING_MINUTES).getTime(),
     ...reservations
-      .map((r) => r.start.getTime())
+      .map((r) => r.end.getTime())
       .filter((t) => t > start.getTime()),
   );
   const options: Date[] = [];
