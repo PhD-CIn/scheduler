@@ -19,6 +19,10 @@ workerDefaults:
 # Extensão própria (a spec não define onde o estado fica). O foreman lê e troca
 # estas labels; só uma label fabrica:* fica na issue por vez.
 x-scheduler:
+  # O repo é público: só issues abertas por estas contas entram na fábrica, e só
+  # os comentários delas contam (respostas, /aprovar, /revisar).
+  pessoas:
+    - felipeSima
   labels:
     entrada: fabrica:triagem
     estagios:
