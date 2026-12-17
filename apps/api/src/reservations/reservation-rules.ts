@@ -11,42 +11,42 @@ const CLOSING_MINUTE = 20 * 60;
 export const VIOLATIONS = {
   MISALIGNED: {
     status: 400,
-    message: 'start and end must be aligned to 30-minute slots',
+    message: 'O início e o fim devem estar alinhados a blocos de 30 minutos',
   },
-  INVALID_RANGE: { status: 400, message: 'end must be after start' },
-  TOO_LONG: { status: 400, message: 'Reservations cannot exceed 4 hours' },
+  INVALID_RANGE: { status: 400, message: 'O fim deve ser depois do início' },
+  TOO_LONG: { status: 400, message: 'A reserva não pode passar de 4 horas' },
   OUTSIDE_BUSINESS_HOURS: {
     status: 400,
     message:
-      'Reservations must fit within business hours (08:00-20:00 America/Sao_Paulo) on a single day',
+      'A reserva deve caber no horário de funcionamento (08:00-20:00, America/Sao_Paulo) em um único dia',
   },
   IN_THE_PAST: {
     status: 422,
-    message: 'Reservations must start in the future',
+    message: 'A reserva deve começar no futuro',
   },
   CONFLICT: {
     status: 409,
-    message: 'Resource already booked for this time range',
+    message: 'O recurso já está reservado nesse horário',
   },
   NOT_OWNER: {
     status: 403,
-    message: 'Only the owner can cancel this reservation',
+    message: 'Somente quem fez a reserva pode cancelá-la',
   },
   NOT_CANCELLABLE: {
     status: 422,
     message:
-      'Only confirmed reservations that have not started can be cancelled',
+      'Só é possível cancelar reservas confirmadas que ainda não começaram',
   },
-  RESOURCE_NOT_FOUND: { status: 404, message: 'Resource not found' },
-  RESERVATION_NOT_FOUND: { status: 404, message: 'Reservation not found' },
+  RESOURCE_NOT_FOUND: { status: 404, message: 'Recurso não encontrado' },
+  RESERVATION_NOT_FOUND: { status: 404, message: 'Reserva não encontrada' },
   INVALID_DURATION: {
     status: 400,
     message:
-      'Duration must be between 30 minutes and 4 hours, in 30-minute steps',
+      'A duração deve ficar entre 30 minutos e 4 horas, em blocos de 30 minutos',
   },
   DATE_IN_THE_PAST: {
     status: 422,
-    message: 'The search date cannot be in the past',
+    message: 'A data da busca não pode estar no passado',
   },
 } as const satisfies Record<string, { status: number; message: string }>;
 

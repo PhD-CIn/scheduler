@@ -34,12 +34,12 @@ export class CreateReservationDto {
 
   /** @example "2026-12-09T13:00:00.000Z" */
   @IsISO8601({ strict: true })
-  @Matches(UTC_OFFSET, { message: 'start must include a UTC offset' })
+  @Matches(UTC_OFFSET, { message: 'start deve incluir o fuso horário (UTC)' })
   start: string;
 
   /** @example "2026-12-09T14:30:00.000Z" */
   @IsISO8601({ strict: true })
-  @Matches(UTC_OFFSET, { message: 'end must include a UTC offset' })
+  @Matches(UTC_OFFSET, { message: 'end deve incluir o fuso horário (UTC)' })
   end: string;
 }
 
