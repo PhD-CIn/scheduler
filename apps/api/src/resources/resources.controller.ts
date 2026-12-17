@@ -53,7 +53,6 @@ export class ResourcesController {
     const rows = await this.prisma.reservation.findMany({
       where: {
         resourceId: id,
-        status: 'CONFIRMED',
         startAt: { lt: to },
         endAt: { gt: from },
       },
