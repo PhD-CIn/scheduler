@@ -9,6 +9,7 @@
   "scripts": {
     "doctor": "node scripts/doctor.mjs",
     "factory:validate": "node scripts/validate-factory.mjs",
+    "factory:labels": "node scripts/factory-labels.mjs",
     "db:setup": "pnpm --filter api db:setup",
     "dev": "pnpm -r --parallel dev",
     "build": "pnpm -r build",

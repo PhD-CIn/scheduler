@@ -156,6 +156,22 @@ for (const name of dirs(join(root, 'automations'))) {
     fail(file, `stage "${automation.stage}" is not in the blueprint`);
 }
 
+// Issue templates of the repository: a new issue may only carry the factory's entry label.
+const entry = factory['x-scheduler']?.labels?.entrada;
+const templateDir = resolve(root, '..', '.github', 'ISSUE_TEMPLATE');
+for (const f of existsSync(templateDir) ? readdirSync(templateDir) : []) {
+  if (!/\.ya?ml$/.test(f) || f.startsWith('config.')) continue;
+  const file = join(templateDir, f);
+  const labels = parse(readFileSync(file, 'utf8'))?.labels ?? [];
+  for (const label of typeof labels === 'string' ? labels.split(',') : labels) {
+    if (label.trim().startsWith('fabrica:') && label.trim() !== entry)
+      fail(
+        file,
+        `label "${label.trim()}" is not the factory entry label (${entry})`,
+      );
+  }
+}
+
 if (errors.length) {
   console.error(
     `Factory is invalid (${errors.length} problem${errors.length > 1 ? 's' : ''}):`,

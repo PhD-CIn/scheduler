@@ -1,0 +1,33 @@
+# Entrada da fábrica (factory/factory.yaml): a issue nasce com a label de entrada,
+# e a triagem decide se é bug, feature, duplicada ou pergunta.
+name: Pedido para a fábrica
+description: Um bug, uma ideia de funcionalidade ou uma pergunta sobre o scheduler.
+labels:
+  - fabrica:triagem
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Descreva o que acontece e o que você esperava. Não precisa dizer se é bug
+        ou funcionalidade nem como resolver: a triagem da fábrica decide isso.
+  - type: textarea
+    id: problema
+    attributes:
+      label: Problema
+      description: O que acontece hoje, ou o que falta. Num bug, os passos para ver o erro.
+    validations:
+      required: true
+  - type: textarea
+    id: afetados
+    attributes:
+      label: Quem é afetado
+      description: Quem usa essa parte do sistema e o que deixa de conseguir fazer.
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Resultado esperado
+      description: Como deveria funcionar quando estiver pronto.
+    validations:
+      required: true
