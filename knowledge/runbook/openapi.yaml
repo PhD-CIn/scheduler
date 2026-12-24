@@ -1,0 +1,261 @@
+openapi: 3.0.3
+info:
+  title: Scheduler API
+  description: >
+    Room and equipment booking in 30-minute slots, 08:00-20:00 America/Sao_Paulo.
+    Built from apps/api/src controllers and DTOs; the running API serves its own
+    generated spec at /api/docs-json and Swagger UI at /api/docs.
+  version: 0.0.1
+servers:
+  - url: http://localhost:3001
+    description: pnpm dev or docker compose
+security:
+  - X-User-Id: []
+tags:
+  - name: users
+  - name: resources
+  - name: reservations
+paths:
+  /api/users:
+    get:
+      tags: [users]
+      summary: List users ordered by name (public)
+      security: []
+      responses:
+        '200':
+          description: Users
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/User' }
+  /api/resources:
+    get:
+      tags: [resources]
+      summary: List resources ordered by name
+      parameters:
+        - name: type
+          in: query
+          required: false
+          schema: { $ref: '#/components/schemas/ResourceType' }
+      responses:
+        '200':
+          description: Resources
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Resource' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/resources/{id}:
+    get:
+      tags: [resources]
+      summary: Get one resource
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Resource
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Resource' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/resources/{id}/reservations:
+    get:
+      tags: [resources]
+      summary: CONFIRMED reservations of a resource overlapping one Sao Paulo day, by start
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - name: date
+          in: query
+          required: true
+          description: Day in America/Sao_Paulo (YYYY-MM-DD)
+          schema: { type: string, pattern: '^\d{4}-\d{2}-\d{2}$', example: '2026-12-09' }
+      responses:
+        '200':
+          description: Reservations
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Reservation' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/reservations:
+    post:
+      tags: [reservations]
+      summary: Create a reservation for the current user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateReservation' }
+      responses:
+        '201':
+          description: Created, status CONFIRMED
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Reservation' }
+        '400':
+          description: Invalid body, misaligned, end not after start, longer than 4h, or outside business hours
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Overlaps a CONFIRMED reservation of the same resource
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          description: Starts in the past (start <= now)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/reservations/{id}/cancel:
+    post:
+      tags: [reservations]
+      summary: Cancel the current user's future CONFIRMED reservation
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Cancelled, status CANCELLED with cancelledAt
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Reservation' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403':
+          description: Not the owner
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422':
+          description: Already started or already cancelled
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/me/reservations:
+    get:
+      tags: [reservations]
+      summary: Current user's reservations of any status
+      description: upcoming = endAt > now, by start ascending; past = endAt <= now, by start descending.
+      parameters:
+        - name: scope
+          in: query
+          required: true
+          schema: { type: string, enum: [upcoming, past] }
+      responses:
+        '200':
+          description: Reservations
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Reservation' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+components:
+  securitySchemes:
+    X-User-Id:
+      type: apiKey
+      in: header
+      name: X-User-Id
+      description: UUID of an existing user. Identifies the caller; no secret involved.
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  responses:
+    BadRequest:
+      description: Validation failed (invalid UUID, query or body); messages joined with "; "
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Unauthorized:
+      description: Missing or invalid X-User-Id header, or unknown user
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: Resource not found / Reservation not found
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+  schemas:
+    ResourceType:
+      type: string
+      enum: [ROOM, EQUIPMENT]
+    ReservationStatus:
+      type: string
+      enum: [CONFIRMED, CANCELLED]
+    User:
+      type: object
+      required: [id, name, email]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        email: { type: string }
+    Resource:
+      type: object
+      required: [id, type, name, description, capacity, location]
+      properties:
+        id: { type: string, format: uuid }
+        type: { $ref: '#/components/schemas/ResourceType' }
+        name: { type: string }
+        description: { type: string, nullable: true }
+        capacity: { type: integer, nullable: true }
+        location: { type: string, nullable: true }
+    Reservation:
+      type: object
+      required: [id, resource, user, start, end, status, createdAt, cancelledAt]
+      properties:
+        id: { type: string, format: uuid }
+        resource:
+          type: object
+          required: [id, name, type]
+          properties:
+            id: { type: string, format: uuid }
+            name: { type: string }
+            type: { $ref: '#/components/schemas/ResourceType' }
+        user:
+          type: object
+          required: [id, name]
+          properties:
+            id: { type: string, format: uuid }
+            name: { type: string }
+        start: { type: string, format: date-time }
+        end: { type: string, format: date-time }
+        status: { $ref: '#/components/schemas/ReservationStatus' }
+        createdAt: { type: string, format: date-time }
+        cancelledAt: { type: string, format: date-time, nullable: true }
+    CreateReservation:
+      type: object
+      required: [resourceId, start, end]
+      properties:
+        resourceId: { type: string, format: uuid }
+        start:
+          type: string
+          description: Strict ISO 8601 with a UTC offset (Z or +hh:mm)
+          example: '2026-12-09T13:00:00.000Z'
+        end:
+          type: string
+          description: Strict ISO 8601 with a UTC offset (Z or +hh:mm)
+          example: '2026-12-09T14:30:00.000Z'
+    Error:
+      type: object
+      required: [statusCode, error, message, traceId]
+      properties:
+        statusCode: { type: integer, example: 409 }
+        error: { type: string, example: Conflict }
+        message: { type: string, example: Resource already booked for this time range }
+        traceId: { type: string, nullable: true, example: 4bf92f3577b34da6a3ce929d0e0e4736 }
