@@ -28,6 +28,18 @@
         "terms",
         "acronyms"
       ]
+    },
+    "planning": {
+      "path": "planning/_meta.json",
+      "covers": [
+        "planning",
+        "tasks",
+        "prd",
+        "plan",
+        "slices",
+        "evidence",
+        "in-flight-work"
+      ]
     }
   }
 }
