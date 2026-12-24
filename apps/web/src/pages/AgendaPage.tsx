@@ -1,22 +1,16 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { buildSlots, endOptions, type Slot } from '../agenda';
-import { createReservation } from '../api/client';
-import {
-  reservationsKey,
-  resourceReservationsQuery,
-  resourcesQuery,
-} from '../api/queries';
-import { ApiError } from '../api/types';
+import { resourceReservationsQuery, resourcesQuery } from '../api/queries';
+import { BookingFeedback } from '../components/BookingFeedback';
 import { ErrorMessage, Message } from '../components/Message';
 import { formatTime, todayInBusinessTz } from '../time';
+import { useBooking } from '../useBooking';
 import { useNow } from '../useNow';
 import styles from './AgendaPage.module.css';
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
-const CONFLICT_MESSAGE =
-  'Este horário acabou de ser reservado por outra pessoa.';
 const SLOT_LABEL: Record<Exclude<Slot['kind'], 'booked'>, string> = {
   free: 'Livre',
   past: 'Encerrado',
@@ -82,19 +76,10 @@ export function AgendaPage() {
 }
 
 function Schedule({ resourceId, date }: { resourceId: string; date: string }) {
-  const queryClient = useQueryClient();
   const reservations = useQuery(resourceReservationsQuery(resourceId, date));
   const [selectedStart, setSelectedStart] = useState<number | null>(null);
   const now = useNow();
-  const book = useMutation({
-    mutationFn: createReservation,
-    onSuccess: () => setSelectedStart(null),
-    onError: (error) => {
-      if (isConflict(error)) setSelectedStart(null);
-    },
-    onSettled: () =>
-      queryClient.invalidateQueries({ queryKey: reservationsKey }),
-  });
+  const book = useBooking(() => setSelectedStart(null));
 
   if (reservations.error) {
     return (
@@ -117,12 +102,7 @@ function Schedule({ resourceId, date }: { resourceId: string; date: string }) {
   return (
     <>
       <div className={styles.feedback}>
-        {book.isSuccess && <Message tone="success">Reserva confirmada</Message>}
-        {book.error && (
-          <ErrorMessage error={book.error}>
-            {isConflict(book.error) ? CONFLICT_MESSAGE : undefined}
-          </ErrorMessage>
-        )}
+        <BookingFeedback book={book} />
       </div>
       <ol className={styles.slots}>
         {slots.map((slot) => (
@@ -204,8 +184,4 @@ function BookingForm({
       </button>
     </form>
   );
-}
-
-function isConflict(error: Error) {
-  return error instanceof ApiError && error.statusCode === 409;
 }

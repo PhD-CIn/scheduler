@@ -1,10 +1,10 @@
 import type { Reservation } from './api/types';
 import { atBusinessTime } from './time';
 
-const SLOT_MINUTES = 30;
+export const SLOT_MINUTES = 30;
 const OPENING_MINUTES = 8 * 60;
 const CLOSING_MINUTES = 20 * 60;
-const MAX_DURATION_MINUTES = 4 * 60;
+export const MAX_DURATION_MINUTES = 4 * 60;
 const MINUTE_MS = 60_000;
 
 export type Slot = { start: Date } & (
