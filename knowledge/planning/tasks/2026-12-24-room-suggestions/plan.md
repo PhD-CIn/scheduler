@@ -1,7 +1,7 @@
 # Plan: Room suggestions by group size and duration
 
 > Written by `prj-design` (or `prj-bugfix` for a bug), approved by the user, then updated by `prj-builder` (status, deviations).
-> Status: `approved` · PRD: `prd.md` · Date: 2026-12-24
+> Status: `done` · PRD: `prd.md` · Date: 2026-12-24
 
 ## Goal
 
@@ -142,9 +142,9 @@ Coverage: R1–R10 and both edge cases are covered. No gaps.
 
 | ID | Goal | Owns (files/folders) | Depends on | Group | ACs | Status |
 |---|---|---|---|---|---|---|
-| S0 | Verify the real machine and prepare the scratch database | `evidence/S0-*.txt`, `evidence/scripts/start-scratch.sh`, `evidence/scripts/scratch-data.ts` | — | blocking | — | todo |
-| S1 | Search and see the blocks grouped by room | `apps/web/src/suggestions.ts`, `apps/web/src/agenda.ts`, `apps/web/src/pages/RoomSuggestionsPage.tsx`, `apps/web/src/pages/RoomSuggestionsPage.module.css`, `apps/web/src/main.tsx`, `apps/web/src/components/Layout.tsx`, `evidence/AC-01*`–`AC-08*`, `evidence/scripts/` (`AC-01*`–`AC-08*`, `suggestions-check.ts`) | S0 | A | AC-01 to AC-08 | todo |
-| S2 | Book a block from the suggestions | `apps/web/src/useBooking.ts`, `apps/web/src/components/BookingFeedback.tsx`, `apps/web/src/pages/AgendaPage.tsx`, `apps/web/src/pages/RoomSuggestionsPage.tsx`, `apps/web/src/pages/RoomSuggestionsPage.module.css`, `evidence/AC-09*`–`AC-13*`, `evidence/scripts/AC-09*`–`AC-13*` | S1 | B | AC-09 to AC-13 | todo |
+| S0 | Verify the real machine and prepare the scratch database | `evidence/S0-*.txt`, `evidence/scripts/start-scratch.sh`, `evidence/scripts/scratch-data.ts` | — | blocking | — | done (cloud copy only) |
+| S1 | Search and see the blocks grouped by room | `apps/web/src/suggestions.ts`, `apps/web/src/agenda.ts`, `apps/web/src/pages/RoomSuggestionsPage.tsx`, `apps/web/src/pages/RoomSuggestionsPage.module.css`, `apps/web/src/main.tsx`, `apps/web/src/components/Layout.tsx`, `evidence/AC-01*`–`AC-08*`, `evidence/scripts/` (`AC-01*`–`AC-08*`, `suggestions-check.ts`) | S0 | A | AC-01 to AC-08 | done |
+| S2 | Book a block from the suggestions | `apps/web/src/useBooking.ts`, `apps/web/src/components/BookingFeedback.tsx`, `apps/web/src/pages/AgendaPage.tsx`, `apps/web/src/pages/RoomSuggestionsPage.tsx`, `apps/web/src/pages/RoomSuggestionsPage.module.css`, `evidence/AC-09*`–`AC-13*`, `evidence/scripts/AC-09*`–`AC-13*` | S1 | B | AC-09 to AC-13 | done |
 
 The slices run one after another: S2 adds booking to the page that S1 creates.
 
@@ -167,3 +167,4 @@ The slices run one after another: S2 adds booking to the page that S1 creates.
 
 | Date | Slice | Plan said | Reality | Decision | Carried back to |
 |---|---|---|---|---|---|
+| 2026-12-24 | S0 | Run the checks on the user's machine; `start-scratch.sh` runs `db:setup` and `pnpm dev` | The build session had file access to the machine but no terminal; its cloud copy cannot download Prisma's engines | Build and prove in the cloud copy (base `3755a16`, branch `baseline`), with the migration applied by `node:sqlite`. `start-scratch.sh` is written but not run. No branch or commits: files are written into the working tree | pending: real-machine check by the user |

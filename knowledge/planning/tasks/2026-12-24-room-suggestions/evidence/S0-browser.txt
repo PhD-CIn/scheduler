@@ -1,0 +1,3 @@
+Executado na cópia do projeto no ambiente em nuvem do Claude, NÃO na máquina do usuário (a sessão não tem terminal nela).
+$ bash factory/skills/prj-prove/scripts/setup-playwright.sh .
+PRJ_PROVE_BROWSER=chrome (download do Chromium bloqueado; Google Chrome instalado)
