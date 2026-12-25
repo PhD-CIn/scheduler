@@ -46,10 +46,12 @@ model Reservation {
   status      ReservationStatus @default(CONFIRMED)
   createdAt   DateTime          @default(now())
   cancelledAt DateTime?
+  seriesId    String?
 
   resource Resource @relation(fields: [resourceId], references: [id])
   user     User     @relation(fields: [userId], references: [id])
 
   @@index([resourceId, startAt])
   @@index([userId, startAt])
+  @@index([seriesId])
 }

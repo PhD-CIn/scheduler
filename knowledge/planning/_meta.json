@@ -12,9 +12,9 @@
     },
     "2026-12-25-recurring-room-reservations": {
       "title": "Recurring room reservations",
-      "status": "approved",
+      "status": "building",
       "covers": ["recurring-reservations", "recurrence", "series", "conflicts", "booking", "cancellation"],
-      "files": ["prd.md", "plan.md", "slices/S0-contract-and-migration.md", "slices/S1-series-review.md", "slices/S2-resolve-and-confirm.md", "slices/S3-mark-and-cancel.md"],
+      "files": ["prd.md", "plan.md", "slices/S0-contract-and-migration.md", "slices/S1-series-review.md", "slices/S2-resolve-and-confirm.md", "slices/S3-mark-and-cancel.md", "evidence/S0-build.txt", "evidence/S0-environment.txt", "evidence/S0-migration.txt", "evidence/S0-series-id.txt", "evidence/scripts/start-scratch.sh"],
       "updated": "2026-12-25"
     }
   }

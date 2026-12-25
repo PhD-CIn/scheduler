@@ -1,7 +1,7 @@
 # Plan: Recurring room reservations
 
 > Written by `prj-design` (or `prj-bugfix` for a bug), approved by the user, then updated by `prj-builder` (status, deviations).
-> Status: `approved` · PRD: `prd.md` · Date: 2026-12-25
+> Status: `building` · PRD: `prd.md` · Date: 2026-12-25
 
 ## Goal
 
@@ -220,7 +220,7 @@ Coverage: R1–R14 are all covered. No gaps.
 
 | ID | Goal | Owns (files/folders) | Depends on | Group | ACs | Status |
 |---|---|---|---|---|---|---|
-| S0 | Verify the machine, add the column and the shared contract | `apps/api/prisma/schema.prisma`, the new migration folder, `apps/api/src/reservations/reservation-rules.ts`, `reservation.dto.ts`, `reservation.mapper.ts`, `overlap.ts`, `reservations.service.ts`, `apps/web/src/api/types.ts`, `client.ts`, `queries.ts`, `evidence/S0-*`, `evidence/scripts/start-scratch.sh` | — | blocking | — | todo |
+| S0 | Verify the machine, add the column and the shared contract | `apps/api/prisma/schema.prisma`, the new migration folder, `apps/api/src/reservations/reservation-rules.ts`, `reservation.dto.ts`, `reservation.mapper.ts`, `overlap.ts`, `reservations.service.ts`, `apps/web/src/api/types.ts`, `client.ts`, `queries.ts`, `evidence/S0-*`, `evidence/scripts/start-scratch.sh` | — | blocking | — | building |
 | S1 | Set up a series and review its dates | `apps/api/src/reservations/series-rules.ts`, `series.dto.ts`, `series.service.ts`, `series.controller.ts`, `apps/api/src/app.module.ts`, `apps/web/src/series.ts`, `series-review.ts`, `pages/RecurringPage.tsx`, `RecurringPage.module.css`, `main.tsx`, `components/Layout.tsx`, `evidence/AC-01*`–`AC-07*` | S0 | A | AC-01 to AC-07 | todo |
 | S3 | Series mark and cancellation | `apps/api/src/reservations/reservations.service.ts`, `reservations.controller.ts`, `apps/web/src/pages/MyReservationsPage.tsx`, `MyReservationsPage.module.css`, `evidence/AC-15*`–`AC-17*`, `evidence/scripts/series-data.ts` | S0 | A | AC-15 to AC-17 | todo |
 | S2 | Resolve conflicts and confirm | `series.dto.ts`, `series.service.ts`, `series.controller.ts`, `apps/web/src/series-review.ts`, `pages/RecurringPage.tsx`, `RecurringPage.module.css`, `suggestions.ts`, `evidence/AC-08*`–`AC-14*` | S1 | B | AC-08 to AC-14 | todo |
@@ -250,3 +250,6 @@ Approving this plan also gives the two permissions `AGENTS.md` asks for: changin
 
 | Date | Slice | Plan said | Reality | Decision | Carried back to |
 |---|---|---|---|---|---|
+| 2026-12-25 | S0 | The Prisma CLI cannot migrate in the cloud; with no terminal on the user's machine, stop and do not call the migration verified | The user's `node_modules` holds the locked schema engine (d1b3f377). Copied to the cloud workspace, it ran `migrate dev --create-only`, `migrate deploy` and `migrate diff` (empty) on throwaway databases; the SQL equals the plan's | Implemented. The migration is verified in the cloud, not on the user's machine | this log |
+| 2026-12-25 | S0 | `node scripts/doctor.mjs` shows no failure other than Docker or Grafana | No terminal on the user's machine: not run there. `evidence/S0-environment.txt` describes the cloud workspace only | S0 stays `building` until the user runs `pnpm run doctor` and `pnpm db:setup` | this log |
+| 2026-12-25 | S0 | Project without tests; the user asked to run `pnpm test` | No `test` script: `pnpm test` fails with `ERR_PNPM_NO_SCRIPT` before and after | No script added (`package.json` is out of S0). Checked with build, lint, the room-suggestions browser scripts (28 PASS before and after) and an API transcript (only `seriesId: null` added) | this log |

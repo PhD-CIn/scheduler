@@ -1,0 +1,7 @@
+Executado na cópia do projeto no ambiente em nuvem do Claude, NÃO na máquina do usuário (a sessão não tem terminal nela). Motor de schema do Prisma: o instalado no node_modules do usuário (d1b3f377), copiado para o ambiente.
+
+$ POST /api/reservations
+ 201 {"id":"9da5eeaa-fd8d-429d-825e-2e179a6b1cb2","resource":{"id":"a2e65a0f-dc56-46aa-b66b-f6043d3e754a","name":"Auditório Amazônia","type":"ROOM"},"user":{"id":"3db3ec80-3ee8-438d-bece-c9cea9333ab6","name":"Ana Souza"},"start":"2027-01-24T13:00:00.000Z","end":"2027-01-24T14:00:00.000Z","status":"CONFIRMED","createdAt":"2026-12-25T14:29:56.038Z","cancelledAt":null,"seriesId":null}
+
+$ GET /api/me/reservations?scope=upcoming
+ 200 [{"id":"9da5eeaa-fd8d-429d-825e-2e179a6b1cb2","resource":{"id":"a2e65a0f-dc56-46aa-b66b-f6043d3e754a","name":"Auditório Amazônia","type":"ROOM"},"user":{"id":"3db3ec80-3ee8-438d-bece-c9cea9333ab6","name":"Ana Souza"},"start":"2027-01-24T13:00:00.000Z","end":"2027-01-24T14:00:00.000Z","status":"CONFIRMED","createdAt":"2026-12-25T14:29:56.038Z","cancelledAt":null,"seriesId":null}]

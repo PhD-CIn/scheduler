@@ -1,0 +1,48 @@
+Executado na cópia do projeto no ambiente em nuvem do Claude, NÃO na máquina do usuário (a sessão não tem terminal nela). Motor de schema do Prisma: o instalado no node_modules do usuário (d1b3f377), copiado para o ambiente.
+
+## Banco criado ANTES da mudança (só a migration init), com seed e 1 reserva
+User 5
+Resource 10
+Reservation 1
+
+$ prisma migrate deploy
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma/schema.prisma.
+Datasource "db": SQLite database "scratch.db" at "file:/home/claude/s0/before/scratch.db"
+
+2 migrations found in prisma/migrations
+
+Applying migration `20261225142821_add_reservation_series`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261225142821_add_reservation_series/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+
+## Depois
+User 5
+Resource 10
+Reservation 1
+[
+  [Object: null prototype] {
+    id: '00000000-0000-4000-8000-000000000001',
+    seriesId: null
+  }
+]
+
+## start-scratch.sh em banco novo
+Applying migration `20261209053113_init`
+Applying migration `20261225142821_add_reservation_series`
+All migrations have been successfully applied.
+Seeded 5 users and 10 resources
+
+$ prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code
+Loaded Prisma config from prisma.config.ts.
+
+No difference detected.
+
+exit=0 (0 = sem diferença)

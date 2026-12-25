@@ -4,6 +4,7 @@ import { violationError } from '../common/rule-violation';
 import type { User } from '../generated/prisma/client';
 import { PrismaService } from '../prisma.service';
 import { reservationMetrics } from '../telemetry/reservation-metrics';
+import { confirmedOverlap } from './overlap';
 import {
   CreateReservationDto,
   ReservationDto,
@@ -48,12 +49,7 @@ export class ReservationsService {
 
     const created = await this.prisma.$transaction(async (tx) => {
       const overlapping = await tx.reservation.findFirst({
-        where: {
-          resourceId: resource.id,
-          status: 'CONFIRMED',
-          startAt: { lt: end },
-          endAt: { gt: start },
-        },
+        where: confirmedOverlap(resource.id, start, end),
         select: { id: true },
       });
       if (overlapping) return null;

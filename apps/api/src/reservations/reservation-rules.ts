@@ -39,6 +39,27 @@ export const VIOLATIONS = {
   },
   RESOURCE_NOT_FOUND: { status: 404, message: 'Resource not found' },
   RESERVATION_NOT_FOUND: { status: 404, message: 'Reservation not found' },
+  SERIES_START_IN_PAST: {
+    status: 422,
+    message: 'Series cannot start in the past',
+  },
+  SERIES_TOO_LONG: {
+    status: 400,
+    message: 'Series cannot go beyond 6 months after the start date',
+  },
+  SERIES_TOO_SHORT: {
+    status: 400,
+    message: 'Series must have at least 2 dates',
+  },
+  NOT_IN_SERIES: {
+    status: 400,
+    message: 'Date does not belong to the recurrence pattern',
+  },
+  NOT_A_ROOM: {
+    status: 400,
+    message: 'Recurring reservations are only available for rooms',
+  },
+  SERIES_NOT_FOUND: { status: 404, message: 'Series not found' },
 } as const satisfies Record<string, { status: number; message: string }>;
 
 export type RuleViolation = { kind: keyof typeof VIOLATIONS };
