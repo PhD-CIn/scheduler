@@ -17,7 +17,9 @@
 No secrets. No feature flags.
 
 ## Fixed business constants
-In `apps/api/src/reservations/reservation-rules.ts`: time zone `America/Sao_Paulo`, slot 30 min, max duration 4 h, opening 08:00, closing 20:00. The web app repeats them: slot, hours and maximum in `apps/web/src/agenda.ts`, time zone in `apps/web/src/time.ts`. Change every copy.
+In `apps/api/src/reservations/reservation-rules.ts`: time zone `America/Sao_Paulo`, slot 30 min, max duration 4 h, opening 08:00, closing 20:00. The web app repeats them: slot, hours and maximum in `apps/web/src/agenda.ts`, time zone in `apps/web/src/time.ts`. The text `DURATION_LIMIT` in `apps/web/src/suggestions.ts` spells out the slot and maximum duration. Change every copy.
+
+Series limits: at most 6 months after the start date and at least 2 dates (`series-rules.ts`); at most 27 booked dates per request (`series.dto.ts`). `apps/web/src/series.ts` repeats the 08:00 opening and the 24 start times, and its `TOO_LONG` / `TOO_SHORT` texts spell out the two limits.
 
 ## Config files
 - `package.json` (root): Node `>=22`, `packageManager` pnpm 10.11.1, workspace scripts.

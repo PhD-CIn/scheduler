@@ -19,3 +19,7 @@
 | Agenda | Web screen `/agenda`: one resource's slots for one day | auto |
 | Almoxarifado | Stockroom; location of the seeded equipment ("Almoxarifado – Térreo") | auto |
 | Software Factory | The course this project is the base of | auto |
+| Suggestions | Web screen `/sugestoes` (UI: "Sugestões"): free blocks of every room that fits a group, for one duration and day | auto |
+| Block | A run of consecutive free slots as long as the asked duration, offered on `/sugestoes` | auto |
+| Series | The dates of one recurring room reservation, weekly or monthly, sharing a `seriesId`. UI: "Série", "Reserva recorrente" | auto |
+| Review | The list of a series' dates on `/serie`, where conflicts are resolved before anything is booked | auto |

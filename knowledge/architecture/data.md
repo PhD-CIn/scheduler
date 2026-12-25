@@ -16,14 +16,15 @@ Schema: `apps/api/prisma/schema.prisma` (SQLite). The generated client goes to `
 
 ### Reservation
 - Store: table `Reservation`
-- Key fields: id, resourceId, userId, startAt, endAt (UTC instants), status (`CONFIRMED` default | `CANCELLED`), createdAt, cancelledAt?
+- Key fields: id, resourceId, userId, startAt, endAt (UTC instants), status (`CONFIRMED` default | `CANCELLED`), createdAt, cancelledAt?, seriesId? (shared by the dates of a recurring series; there is no series table and the rule is not stored)
 - Relationships: belongs to Resource and User (FK, on delete RESTRICT)
-- Indexes: (resourceId, startAt), (userId, startAt)
+- Indexes: (resourceId, startAt), (userId, startAt), (seriesId)
 - Lifecycle: created CONFIRMED; cancel sets CANCELLED and cancelledAt. Cancelled rows are kept. API responses rename startAt/endAt to `start`/`end` and embed `resource {id, name, type}` and `user {id, name}` (`reservation.mapper.ts`).
 - Overlap is not a DB constraint: the service checks it in a transaction.
 
 ## Migrations
 - `apps/api/prisma/migrations/20261209053113_init/`: creates the three tables and indexes.
+- `apps/api/prisma/migrations/20261225142821_add_reservation_series/`: adds the nullable `Reservation.seriesId` and its index.
 - Applied by `prisma migrate deploy` (`pnpm db:setup`, and the API container's start command).
 
 ## Seed

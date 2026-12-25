@@ -107,7 +107,7 @@ export type SeriesRule = {
   end: { count: number } | { until: string };
 };
 export function expandSeries(rule: SeriesRule, now: Date):
-  { dates: { date: string; start: Date; end: Date }[] } | { violation: RuleViolation };
+  { dates: { date: string; start: Date; end: Date }[] } | { violation: SeriesViolation }; // the first three series kinds below
 ```
 
 - First date: first match on or after `startDate` (R6). If it is today and `start <= now`, it is dropped and the series begins at the next match; a `count` is counted from there (R7).
@@ -134,7 +134,7 @@ parseSeriesForm(fields): { rule: SeriesRuleInput } | { problems: string[] };
 // apps/web/src/series-review.ts
 type Choice = { kind: 'skip' } | { kind: 'move'; time: string };   // by date
 reviewRows(occurrences, choices, blocksByDate):
-  { date: string; status: 'free' | 'conflict' | 'moved' | 'skipped'; time: string | null; blocks: Block[] }[];
+  { date: string; start: Date; status: 'free' | 'conflict' | 'moved' | 'skipped'; time: string | null; blocks: Block[] }[];
 ```
 
 The only review state is the submitted rule and `choices`. Rows are derived. Blocks are fetched (`resourceReservationsQuery`) for dates that conflict or have a move, and computed by `suggestBlocks`, whose first parameter narrows to `Pick<RoomSearch, 'date' | 'durationMinutes'>`.
@@ -265,3 +265,5 @@ Approving this plan also gives the two permissions `AGENTS.md` asks for: changin
 | 2026-12-25 | S2 | D6: a date that passes between review and confirm gets the past notice | Today's date moved to a later block got NOT_IN_SERIES once the series time passed (reproduced) | Fixed in `series.service.ts`: the past notice of the series time is checked first | this log |
 | 2026-12-25 | S2 | S2 owns no S1 proof script | A row now holds buttons, so the AC-07 script could not read the status from the row text | Two lines changed in `AC-07-reservation-rules.cjs`; S1 and S3 screenshots regenerated on the integrated code | this log |
 | 2026-12-25 | S2 | Verification bar plus the user's `pnpm test` | Still no `test` script: `pnpm test` exits 1 before and after | `series-review-check.ts`, AC-01 to AC-17, build, lint, `series-rules-check.ts`, the room-suggestions scripts (28 PASS before and after) and an identical API transcript | this log |
+| 2026-12-25 | ship | S1 and S2 signatures: `expandSeries` returns a `RuleViolation`; review rows have no `start` | It returns the narrower `SeriesViolation`; each row keeps `start`, the series time | Kept: no behavior change | plan.md Design |
+| 2026-12-25 | ship | Each file belongs to a slice | `formatDuration` moved to `apps/web/src/time.ts`; `RoomSuggestionsPage.tsx` also lost two comments left from the previous ship (in ed3f868) | Move and comment cleanup done at ship; AC-01 to AC-17 and the 28 suggestion checks rerun and pass | this log |

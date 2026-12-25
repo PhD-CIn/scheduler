@@ -9,6 +9,8 @@ Cópia do projeto no ambiente em nuvem do Claude (**não a máquina do usuário*
 
 As imagens são de uma execução única de AC-01 a AC-17, em ordem, sobre o código final.
 
+No ship (25/12), depois de mover `formatDuration` para `time.ts` e retirar comentários, AC-01 a AC-17 foram reexecutados no mesmo tipo de ambiente (26 PASS, 0 FAIL), com o banco criado a partir dos SQLs das migrations; as sugestões de sala também (28 PASS, 0 FAIL). As imagens são as da execução anterior.
+
 ## Acceptance criteria
 
 | AC | Status | Screenshot | What it shows | Rerun |
