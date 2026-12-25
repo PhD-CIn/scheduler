@@ -1,14 +1,21 @@
 {
   "area": "planning",
   "schema_version": 1,
-  "generated_at": "2026-12-24T18:34:40.000Z",
+  "generated_at": "2026-12-25T14:02:49.000Z",
   "tasks": {
     "2026-12-24-room-suggestions": {
       "title": "Room suggestions by group size and duration",
-      "status": "proved",
+      "status": "shipped",
       "covers": ["room-suggestions", "room-search", "capacity", "availability", "booking"],
       "files": ["prd.md", "plan.md", "slices/S0-environment.md", "slices/S1-search-suggestions.md", "slices/S2-book-suggestion.md", "evidence/evidence.md"],
       "updated": "2026-12-24"
+    },
+    "2026-12-25-recurring-room-reservations": {
+      "title": "Recurring room reservations",
+      "status": "refined",
+      "covers": ["recurring-reservations", "recurrence", "series", "conflicts", "booking", "cancellation"],
+      "files": ["prd.md"],
+      "updated": "2026-12-25"
     }
   }
 }
