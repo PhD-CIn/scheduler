@@ -8,6 +8,8 @@ import { UserGuard } from './common/user.guard';
 import { PrismaService } from './prisma.service';
 import { ReservationsController } from './reservations/reservations.controller';
 import { ReservationsService } from './reservations/reservations.service';
+import { SeriesController } from './reservations/series.controller';
+import { SeriesService } from './reservations/series.service';
 import { ResourcesController } from './resources/resources.controller';
 import { UsersController } from './users/users.controller';
 
@@ -38,10 +40,16 @@ const requestLog = (
       },
     }),
   ],
-  controllers: [UsersController, ResourcesController, ReservationsController],
+  controllers: [
+    UsersController,
+    ResourcesController,
+    ReservationsController,
+    SeriesController,
+  ],
   providers: [
     PrismaService,
     ReservationsService,
+    SeriesService,
     { provide: APP_GUARD, useClass: UserGuard },
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
   ],

@@ -12,7 +12,12 @@ import {
   suggestBlocks,
   type RoomSearch,
 } from '../suggestions';
-import { formatDate, formatTime, todayInBusinessTz } from '../time';
+import {
+  formatDate,
+  formatDuration,
+  formatTime,
+  todayInBusinessTz,
+} from '../time';
 import { useBooking } from '../useBooking';
 import { useNow } from '../useNow';
 import styles from './RoomSuggestionsPage.module.css';
@@ -24,7 +29,6 @@ export function RoomSuggestionsPage() {
     typeof parseSearch
   > | null>(null);
   const [selected, setSelected] = useState<Selection | null>(null);
-  // Held here, not in Suggestions, so the outcome stays on screen when no block is left.
   const book = useBooking(() => setSelected(null));
 
   function toggle(roomId: string, start: Date) {
@@ -174,7 +178,6 @@ function Suggestions({
   return (
     <ul className={styles.rooms}>
       {suggestions.map(({ room, blocks }) => {
-        // Looked up in the derived list: a block that is gone cannot be confirmed.
         const chosen =
           selected?.roomId === room.id
             ? blocks.find((block) => block.start.getTime() === selected.start)
@@ -227,12 +230,4 @@ function Suggestions({
       })}
     </ul>
   );
-}
-
-function formatDuration(minutes: number) {
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  if (hours === 0) return `${rest} minutos`;
-  const whole = hours === 1 ? '1 hora' : `${hours} horas`;
-  return rest === 0 ? whole : `${whole} e ${rest} minutos`;
 }
