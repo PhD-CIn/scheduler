@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { cancelReservation } from '../api/client';
+import { cancelReservation, cancelSeries } from '../api/client';
 import { myReservationsQuery, reservationsKey } from '../api/queries';
 import type { ReservationScope } from '../api/types';
 import { ErrorMessage, Message } from '../components/Message';
@@ -25,11 +25,22 @@ export function MyReservationsPage() {
   const queryClient = useQueryClient();
   const [tab, setTab] = useState(TABS[0]);
   const reservations = useQuery(myReservationsQuery(tab.scope));
+  const refresh = () =>
+    queryClient.invalidateQueries({ queryKey: reservationsKey });
   const cancel = useMutation({
     mutationFn: cancelReservation,
-    onSettled: () =>
-      queryClient.invalidateQueries({ queryKey: reservationsKey }),
+    onSettled: refresh,
   });
+  const cancelFuture = useMutation({
+    mutationFn: cancelSeries,
+    onSettled: refresh,
+  });
+  const cancelling = cancel.isPending || cancelFuture.isPending;
+  const cancelError = cancel.error ?? cancelFuture.error;
+  const resetCancel = () => {
+    cancel.reset();
+    cancelFuture.reset();
+  };
   const now = useNow();
 
   return (
@@ -43,7 +54,7 @@ export function MyReservationsPage() {
             role="tab"
             aria-selected={option === tab}
             onClick={() => {
-              cancel.reset();
+              resetCancel();
               setTab(option);
             }}
           >
@@ -51,7 +62,7 @@ export function MyReservationsPage() {
           </button>
         ))}
       </div>
-      {cancel.error && <ErrorMessage error={cancel.error} />}
+      {cancelError && <ErrorMessage error={cancelError} />}
       {reservations.error ? (
         <ErrorMessage error={reservations.error}>
           Não foi possível carregar suas reservas.
@@ -62,29 +73,35 @@ export function MyReservationsPage() {
         <Message>{tab.empty}</Message>
       ) : (
         <ul className={styles.list}>
-          {reservations.data.map((reservation) => (
-            <li key={reservation.id} className={styles.item}>
-              <div>
-                <strong>{reservation.resource.name}</strong>
-                <span className={styles.when}>
-                  {formatDate(reservation.start)} ·{' '}
-                  {formatTime(reservation.start)}–{formatTime(reservation.end)}
-                </span>
-              </div>
-              {reservation.status === 'CANCELLED' && (
-                <span className={styles.badge}>Cancelada</span>
-              )}
-              {reservation.status === 'CONFIRMED' &&
-                reservation.start > now && (
+          {reservations.data.map((reservation) => {
+            const { seriesId } = reservation;
+            const cancellable =
+              reservation.status === 'CONFIRMED' && reservation.start > now;
+            return (
+              <li key={reservation.id} className={styles.item}>
+                <div>
+                  <strong>{reservation.resource.name}</strong>
+                  <span className={styles.when}>
+                    {formatDate(reservation.start)} ·{' '}
+                    {formatTime(reservation.start)}–
+                    {formatTime(reservation.end)}
+                  </span>
+                </div>
+                {seriesId && <span className={styles.series}>Série</span>}
+                {reservation.status === 'CANCELLED' && (
+                  <span className={styles.badge}>Cancelada</span>
+                )}
+                {cancellable && (
                   <button
                     type="button"
-                    disabled={cancel.isPending}
+                    disabled={cancelling}
                     onClick={() => {
                       if (
                         window.confirm(
                           `Cancelar a reserva de ${reservation.resource.name}?`,
                         )
                       ) {
+                        resetCancel();
                         cancel.mutate(reservation.id);
                       }
                     }}
@@ -92,8 +109,27 @@ export function MyReservationsPage() {
                     Cancelar
                   </button>
                 )}
-            </li>
-          ))}
+                {cancellable && seriesId && (
+                  <button
+                    type="button"
+                    disabled={cancelling}
+                    onClick={() => {
+                      if (
+                        window.confirm(
+                          'Cancelar todas as datas futuras desta série?',
+                        )
+                      ) {
+                        resetCancel();
+                        cancelFuture.mutate(seriesId);
+                      }
+                    }}
+                  >
+                    Cancelar datas futuras
+                  </button>
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
     </>

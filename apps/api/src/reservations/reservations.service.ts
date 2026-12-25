@@ -128,4 +128,46 @@ export class ReservationsService {
     );
     return toReservationResponse(cancelled);
   }
+
+  async cancelSeries(user: User, seriesId: string): Promise<ReservationDto[]> {
+    trace.getActiveSpan()?.setAttribute('series.id', seriesId);
+    const cancelled = await this.prisma.$transaction(async (tx) => {
+      const series = await tx.reservation.findMany({
+        where: { seriesId },
+        include: reservationInclude,
+        orderBy: { startAt: 'asc' },
+      });
+      if (series.length === 0)
+        throw violationError({ kind: 'SERIES_NOT_FOUND' });
+      if (series[0].userId !== user.id)
+        throw violationError({ kind: 'NOT_OWNER' });
+      const now = new Date();
+      const pending = series.filter(
+        (reservation) => !checkCancellation(reservation, user.id, now),
+      );
+      if (pending.length === 0)
+        throw violationError({ kind: 'NOT_CANCELLABLE' });
+      const data = { status: 'CANCELLED' as const, cancelledAt: now };
+      await tx.reservation.updateMany({
+        where: { id: { in: pending.map(({ id }) => id) } },
+        data,
+      });
+      return pending.map((reservation) => ({ ...reservation, ...data }));
+    });
+
+    const [{ resourceId, resource }] = cancelled;
+    trace.getActiveSpan()?.setAttribute('resource.id', resourceId);
+    reservationMetrics.cancelled.add(cancelled.length, {
+      'resource.type': resource.type,
+    });
+    this.logger.log(
+      {
+        'series.id': seriesId,
+        'resource.id': resourceId,
+        'user.id': user.id,
+      },
+      'Series cancelled',
+    );
+    return cancelled.map(toReservationResponse);
+  }
 }
