@@ -1,5 +1,10 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
+  ArrayMinSize,
+  ArrayUnique,
+  IsArray,
   IsDivisibleBy,
   IsIn,
   IsInt,
@@ -10,12 +15,16 @@ import {
   Min,
   ValidateBy,
   ValidateIf,
+  ValidateNested,
 } from 'class-validator';
+import { ReservationDto } from './reservation.dto';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const HALF_HOUR = /^([01]\d|2[0-3]):(00|30)$/;
 const FREQUENCIES = ['weekly', 'monthly'] as const;
 const ORDINALS = [1, 2, 3, 4, -1] as const;
+// Weekly dates in the longest series: 6 months.
+const MAX_BOOKINGS = 27;
 
 export class SeriesRuleDto {
   @IsUUID()
@@ -95,4 +104,37 @@ export class SeriesPreviewDto {
   @ApiProperty({ enum: PROBLEMS, nullable: true })
   problem: SeriesProblem | null;
   occurrences: SeriesOccurrenceDto[];
+}
+
+export class SeriesBookingDto {
+  /** @example "2027-03-02" */
+  @Matches(DATE, { message: 'date must be YYYY-MM-DD' })
+  @IsISO8601({ strict: true }, { message: 'date must be a valid date' })
+  date: string;
+
+  /**
+   * The series time, or the block picked for this date
+   * @example "15:00"
+   */
+  @Matches(HALF_HOUR, { message: 'time must be HH:mm on a 30-minute step' })
+  time: string;
+}
+
+export class CreateSeriesDto extends SeriesRuleDto {
+  /** The dates to book; a skipped date is left out */
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(MAX_BOOKINGS)
+  // A null item reaches this check before the nested validation refuses it.
+  @ArrayUnique((booking: SeriesBookingDto | null) => booking?.date, {
+    message: 'each date can be booked only once',
+  })
+  @ValidateNested({ each: true })
+  @Type(() => SeriesBookingDto)
+  bookings: SeriesBookingDto[];
+}
+
+export class CreatedSeriesDto {
+  seriesId: string;
+  reservations: ReservationDto[];
 }

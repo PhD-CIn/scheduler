@@ -1,7 +1,7 @@
 # Plan: Recurring room reservations
 
 > Written by `prj-design` (or `prj-bugfix` for a bug), approved by the user, then updated by `prj-builder` (status, deviations).
-> Status: `building` · PRD: `prd.md` · Date: 2026-12-25
+> Status: `done` · PRD: `prd.md` · Date: 2026-12-25
 
 ## Goal
 
@@ -223,7 +223,7 @@ Coverage: R1–R14 are all covered. No gaps.
 | S0 | Verify the machine, add the column and the shared contract | `apps/api/prisma/schema.prisma`, the new migration folder, `apps/api/src/reservations/reservation-rules.ts`, `reservation.dto.ts`, `reservation.mapper.ts`, `overlap.ts`, `reservations.service.ts`, `apps/web/src/api/types.ts`, `client.ts`, `queries.ts`, `evidence/S0-*`, `evidence/scripts/start-scratch.sh` | — | blocking | — | building |
 | S1 | Set up a series and review its dates | `apps/api/src/reservations/series-rules.ts`, `series.dto.ts`, `series.service.ts`, `series.controller.ts`, `apps/api/src/app.module.ts`, `apps/web/src/series.ts`, `series-review.ts`, `pages/RecurringPage.tsx`, `RecurringPage.module.css`, `main.tsx`, `components/Layout.tsx`, `evidence/AC-01*`–`AC-07*` | S0 | A | AC-01 to AC-07 | done |
 | S3 | Series mark and cancellation | `apps/api/src/reservations/reservations.service.ts`, `reservations.controller.ts`, `apps/web/src/pages/MyReservationsPage.tsx`, `MyReservationsPage.module.css`, `evidence/AC-15*`–`AC-17*`, `evidence/scripts/series-data.ts` | S0 | A | AC-15 to AC-17 | done |
-| S2 | Resolve conflicts and confirm | `series.dto.ts`, `series.service.ts`, `series.controller.ts`, `apps/web/src/series-review.ts`, `pages/RecurringPage.tsx`, `RecurringPage.module.css`, `suggestions.ts`, `evidence/AC-08*`–`AC-14*` | S1 | B | AC-08 to AC-14 | todo |
+| S2 | Resolve conflicts and confirm | `series.dto.ts`, `series.service.ts`, `series.controller.ts`, `apps/web/src/series-review.ts`, `pages/RecurringPage.tsx`, `RecurringPage.module.css`, `suggestions.ts`, `evidence/AC-08*`–`AC-14*` | S1 | B | AC-08 to AC-14 | done |
 
 S1 and S3 share no file and may be built in parallel. Their proofs run one at a time (same ports).
 
@@ -259,3 +259,9 @@ Approving this plan also gives the two permissions `AGENTS.md` asks for: changin
 | 2026-12-25 | S1 | Verification bar plus the user's `pnpm test` | Still no `test` script: `pnpm test` exits 1 before and after | Checked with `series-rules-check.ts`, AC-01 to AC-07 in the browser, build, lint, the room-suggestions scripts (28 PASS before and after) and an identical API transcript | this log |
 | 2026-12-25 | S3 | S3 starts after S0 is `done`, built by one worker | S0 is still `building` (`pnpm db:setup` not run on the user's machine) | Built on ed3f868 by the builder itself, without worker agents, at the user's request | this log |
 | 2026-12-25 | S3 | Verification bar plus the user's `pnpm test` | Still no `test` script: `pnpm test` exits 1 before and after | AC-15 to AC-17 failed before the change and pass after; build, lint, `series-rules-check.ts`, the S1 and room-suggestions browser scripts and an identical API transcript | this log |
+| 2026-12-25 | S2 | S2 starts after S1 is `done`, built by one worker | S1 and S3 were `done`; S0 still `building` (`pnpm db:setup` not run on the user's machine) | Built on 74e8653 by the builder itself, without worker agents. Plan Status `done` because AC-01 to AC-17 are verified in the cloud; S0 stays `building` | this log |
+| 2026-12-25 | S2 | The only review state is the submitted rule and `choices` | R10 highlights the pending rows only after "Confirmar" | One UI flag, `pointOut`, in `RecurringPage.tsx` | this log |
+| 2026-12-25 | S2 | `series-rules.ts` holds the series date rules | Confirm needs the instants of each booking, also at a moved time; S2 does not own that file | `toInstants` in `series.service.ts` | this log |
+| 2026-12-25 | S2 | D6: a date that passes between review and confirm gets the past notice | Today's date moved to a later block got NOT_IN_SERIES once the series time passed (reproduced) | Fixed in `series.service.ts`: the past notice of the series time is checked first | this log |
+| 2026-12-25 | S2 | S2 owns no S1 proof script | A row now holds buttons, so the AC-07 script could not read the status from the row text | Two lines changed in `AC-07-reservation-rules.cjs`; S1 and S3 screenshots regenerated on the integrated code | this log |
+| 2026-12-25 | S2 | Verification bar plus the user's `pnpm test` | Still no `test` script: `pnpm test` exits 1 before and after | `series-review-check.ts`, AC-01 to AC-17, build, lint, `series-rules-check.ts`, the room-suggestions scripts (28 PASS before and after) and an identical API transcript | this log |

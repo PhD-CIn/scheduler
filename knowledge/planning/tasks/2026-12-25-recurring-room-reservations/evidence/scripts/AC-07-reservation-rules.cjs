@@ -25,7 +25,8 @@ run('AC-07', async ({ main, rows, fill, listed, open, capture }) => {
   await open();
   await fill();
   await listed();
-  const statuses = (await rows.allTextContents()).map((text) => text.match(/(Livre|Conflito)$/)[1]);
+  // A row also holds its actions since S2, so read the status on its own.
+  const statuses = await rows.getByText(/^(Livre|Conflito)$/).allTextContents();
   assert.deepEqual(statuses, ['Livre', 'Conflito', 'Livre', 'Livre']);
   assert.match(await rows.nth(1).textContent(), new RegExp(br(taken)));
   await capture('conflict');
