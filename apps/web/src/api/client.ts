@@ -5,6 +5,8 @@ import {
   type ReservationScope,
   type Resource,
   type ResourceType,
+  type SeriesPreview,
+  type SeriesRuleInput,
   type User,
 } from './types';
 
@@ -114,4 +116,48 @@ export async function cancelReservation(id: string) {
       `/reservations/${encodeURIComponent(id)}/cancel`,
     ),
   );
+}
+
+export async function previewSeries(
+  rule: SeriesRuleInput,
+): Promise<SeriesPreview> {
+  const preview = await request<{
+    problem: SeriesPreview['problem'];
+    occurrences: {
+      date: string;
+      start: string;
+      end: string;
+      conflict: boolean;
+    }[];
+  }>('POST', '/reservation-series/preview', rule);
+  return {
+    problem: preview.problem,
+    occurrences: preview.occurrences.map((occurrence) => ({
+      ...occurrence,
+      start: new Date(occurrence.start),
+      end: new Date(occurrence.end),
+    })),
+  };
+}
+
+export async function createSeries(
+  rule: SeriesRuleInput,
+  bookings: { date: string; time: string }[],
+) {
+  const created = await request<{
+    seriesId: string;
+    reservations: ReservationJson[];
+  }>('POST', '/reservation-series', { ...rule, bookings });
+  return {
+    seriesId: created.seriesId,
+    reservations: created.reservations.map(toReservation),
+  };
+}
+
+export async function cancelSeries(seriesId: string) {
+  const cancelled = await request<ReservationJson[]>(
+    'POST',
+    `/reservation-series/${encodeURIComponent(seriesId)}/cancel`,
+  );
+  return cancelled.map(toReservation);
 }

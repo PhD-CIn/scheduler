@@ -61,7 +61,7 @@ export function largestCapacity(resources: Resource[]): number | null {
 }
 
 export function suggestBlocks(
-  search: RoomSearch,
+  search: Pick<RoomSearch, 'date' | 'durationMinutes'>,
   reservations: Reservation[],
   now: Date,
 ): Block[] {

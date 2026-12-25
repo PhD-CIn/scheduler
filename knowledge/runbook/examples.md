@@ -72,3 +72,22 @@ curl -s http://localhost:3001/api/resources
 - Tempo TraceQL: `{resource.service.name="scheduler-api"}`
 - Loki: `{service_name="scheduler-api"} | severity_text=~"warn|error"`
 - Prometheus: `reservations_created_total`, `reservations_conflicts_total`, `reservations_cancelled_total` (label `resource_type`); `http_server_request_duration_seconds_count` (labels `http_route`, `http_request_method`, `http_response_status_code`).
+
+## Recurring series (rooms only)
+Weekly on Tuesday (`weekday` 2) at 15:00 for 1 hour, 4 dates. Monthly adds `"frequency":"monthly","ordinal":-1` (last). Use `until` instead of `count` for an end day. Dates must not be in the past.
+```
+RULE='"resourceId":"'$ROOM_ID'","time":"15:00","durationMinutes":60,"frequency":"weekly","weekday":2,"startDate":"2027-03-02","count":4'
+curl -s -X POST http://localhost:3001/api/reservation-series/preview \
+  -H "X-User-Id: $USER_ID" -H "Content-Type: application/json" -d "{$RULE}"
+```
+→ 200 `{ "problem": null, "occurrences": [{ "date": "2027-03-02", "start": "…", "end": "…", "conflict": false }, …] }`
+```
+curl -s -X POST http://localhost:3001/api/reservation-series \
+  -H "X-User-Id: $USER_ID" -H "Content-Type: application/json" \
+  -d "{$RULE,\"bookings\":[{\"date\":\"2027-03-02\",\"time\":\"15:00\"},{\"date\":\"2027-03-09\",\"time\":\"16:00\"}]}"
+```
+→ 201 `{ "seriesId": "…", "reservations": [ … ] }`; any overlap → 409 and nothing is booked.
+```
+curl -s -X POST -H "X-User-Id: $USER_ID" http://localhost:3001/api/reservation-series/$SERIES_ID/cancel
+```
+→ 200, the reservations cancelled now. Another user → 403; unknown series → 404; nothing left to cancel → 422.

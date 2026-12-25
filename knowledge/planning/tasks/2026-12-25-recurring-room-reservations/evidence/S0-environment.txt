@@ -1,0 +1,22 @@
+Executado na cópia do projeto no ambiente em nuvem do Claude, NÃO na máquina do usuário (a sessão não tem terminal nela). Motor de schema do Prisma: o instalado no node_modules do usuário (d1b3f377), copiado para o ambiente.
+O doctor verifica a máquina onde roda: isto NÃO verifica a máquina do usuário.
+
+$ node scripts/doctor.mjs
+
+Scheduler doctor
+
+  ✔ Node 22.24.0
+  ✔ pnpm 10.11.1
+  ✔ Dependências instaladas
+  ✖ Banco não encontrado em /home/claude/s0/scheduler/apps/api/dev.db
+      → rode `pnpm db:setup`
+  ✖ Docker instalado, mas não está rodando
+      → abra o Docker Desktop e espere ele iniciar
+  ✖ Grafana não está rodando
+      → rode `docker compose up -d lgtm`
+  ✔ API rodando em http://localhost:3001
+  ✔ Web rodando em http://localhost:5173
+
+3 problema(s). Corrija na ordem acima e rode o doctor de novo.
+
+exit=1

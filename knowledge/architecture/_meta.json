@@ -37,7 +37,9 @@
         "ui-routes",
         "cli",
         "doctor",
-        "booking-flow"
+        "booking-flow",
+        "room-suggestions",
+        "recurring-reservations"
       ],
       "sources": [
         "apps/api/src",
@@ -46,10 +48,18 @@
         "apps/web/src/api/currentUser.ts",
         "scripts/doctor.mjs",
         "apps/web/src/agenda.ts",
-        "apps/web/src/pages/AgendaPage.tsx"
+        "apps/web/src/pages/AgendaPage.tsx",
+        "apps/web/src/suggestions.ts",
+        "apps/web/src/pages/RoomSuggestionsPage.tsx",
+        "apps/web/src/useBooking.ts",
+        "apps/web/src/components/BookingFeedback.tsx",
+        "apps/web/src/series.ts",
+        "apps/web/src/series-review.ts",
+        "apps/web/src/pages/RecurringPage.tsx",
+        "apps/web/src/pages/MyReservationsPage.tsx"
       ],
-      "source_hash": "de2d35035e92",
-      "updated": "2026-12-24"
+      "source_hash": "d19e14183ee3",
+      "updated": "2026-12-25"
     },
     "dependencies.md": {
       "covers": [
@@ -82,14 +92,15 @@
         "reservation-status",
         "migrations",
         "seed",
-        "prisma-schema"
+        "prisma-schema",
+        "series"
       ],
       "sources": [
         "apps/api/prisma",
         "apps/api/src/reservations/reservation.mapper.ts"
       ],
-      "source_hash": "66c2a4917e88",
-      "updated": "2026-12-24"
+      "source_hash": "cfbfd8a56570",
+      "updated": "2026-12-25"
     },
     "config.md": {
       "covers": [
@@ -101,7 +112,8 @@
         "timezone",
         "config-files",
         "docker-compose",
-        "devcontainer"
+        "devcontainer",
+        "series-limits"
       ],
       "sources": [
         "package.json",
@@ -118,10 +130,13 @@
         "apps/web/vite.config.ts",
         "apps/web/nginx.conf",
         "infra",
-        ".devcontainer"
+        ".devcontainer",
+        "apps/api/src/reservations/series-rules.ts",
+        "apps/api/src/reservations/series.dto.ts",
+        "apps/web/src/series.ts"
       ],
-      "source_hash": "7cae702a856e",
-      "updated": "2026-12-24"
+      "source_hash": "ca80c5e41602",
+      "updated": "2026-12-25"
     }
   }
 }

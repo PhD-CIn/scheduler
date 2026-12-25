@@ -15,6 +15,7 @@ tags:
   - name: users
   - name: resources
   - name: reservations
+  - name: reservation-series
 paths:
   /api/users:
     get:
@@ -142,6 +143,87 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
+  /api/reservation-series/preview:
+    post:
+      tags: [reservation-series]
+      summary: Dates of a recurrence rule with their conflicts; books nothing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SeriesRule' }
+      responses:
+        '200':
+          description: The dates, or a problem with the rule and no dates
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SeriesPreview' }
+        '400':
+          description: Invalid body, not a room, or a date outside business hours
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/reservation-series:
+    post:
+      tags: [reservation-series]
+      summary: Book every listed date of a series, or none
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateSeries' }
+      responses:
+        '201':
+          description: Booked, all with the same seriesId
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CreatedSeries' }
+        '400':
+          description: Invalid body, not a room, outside business hours, or a date outside the pattern
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: A date overlaps a CONFIRMED reservation; nothing is booked
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          description: A date or the start date is in the past
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/reservation-series/{id}/cancel:
+    post:
+      tags: [reservation-series]
+      summary: Cancel every future CONFIRMED date of the current user's series
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: The reservations cancelled by this call
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Reservation' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403':
+          description: Not the owner
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422':
+          description: No date left to cancel
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
   /api/me/reservations:
     get:
       tags: [reservations]
@@ -187,7 +269,7 @@ components:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
     NotFound:
-      description: Resource not found / Reservation not found
+      description: Resource not found / Reservation not found / Series not found
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
@@ -217,7 +299,7 @@ components:
         location: { type: string, nullable: true }
     Reservation:
       type: object
-      required: [id, resource, user, start, end, status, createdAt, cancelledAt]
+      required: [id, resource, user, start, end, status, createdAt, cancelledAt, seriesId]
       properties:
         id: { type: string, format: uuid }
         resource:
@@ -238,6 +320,7 @@ components:
         status: { $ref: '#/components/schemas/ReservationStatus' }
         createdAt: { type: string, format: date-time }
         cancelledAt: { type: string, format: date-time, nullable: true }
+        seriesId: { type: string, format: uuid, nullable: true }
     CreateReservation:
       type: object
       required: [resourceId, start, end]
@@ -251,6 +334,60 @@ components:
           type: string
           description: Strict ISO 8601 with a UTC offset (Z or +hh:mm)
           example: '2026-12-09T14:30:00.000Z'
+    SeriesRule:
+      type: object
+      required: [resourceId, time, durationMinutes, frequency, weekday, startDate]
+      description: Send exactly one of count and until.
+      properties:
+        resourceId: { type: string, format: uuid, description: A room }
+        time: { type: string, description: 'HH:mm in America/Sao_Paulo, 30-minute step', example: '15:00' }
+        durationMinutes: { type: integer, minimum: 30, maximum: 240, multipleOf: 30 }
+        frequency: { type: string, enum: [weekly, monthly] }
+        weekday: { type: integer, minimum: 0, maximum: 6, description: 0 is Sunday }
+        ordinal: { type: integer, enum: [1, 2, 3, 4, -1], description: 'Monthly only; -1 is the last one' }
+        startDate: { type: string, format: date, example: '2027-03-02' }
+        count: { type: integer, minimum: 1 }
+        until: { type: string, format: date, description: Last day, included }
+    SeriesPreview:
+      type: object
+      required: [problem, occurrences]
+      properties:
+        problem: { type: string, enum: [PAST_START, TOO_LONG, TOO_SHORT], nullable: true }
+        occurrences:
+          type: array
+          items:
+            type: object
+            required: [date, start, end, conflict]
+            properties:
+              date: { type: string, format: date }
+              start: { type: string, format: date-time }
+              end: { type: string, format: date-time }
+              conflict: { type: boolean }
+    CreateSeries:
+      allOf:
+        - $ref: '#/components/schemas/SeriesRule'
+        - type: object
+          required: [bookings]
+          properties:
+            bookings:
+              type: array
+              minItems: 1
+              maxItems: 27
+              description: The dates to book, each once
+              items:
+                type: object
+                required: [date, time]
+                properties:
+                  date: { type: string, format: date }
+                  time: { type: string, description: The series time or the block picked, example: '15:00' }
+    CreatedSeries:
+      type: object
+      required: [seriesId, reservations]
+      properties:
+        seriesId: { type: string, format: uuid }
+        reservations:
+          type: array
+          items: { $ref: '#/components/schemas/Reservation' }
     Error:
       type: object
       required: [statusCode, error, message, traceId]

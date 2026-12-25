@@ -26,6 +26,8 @@ export class ReservationDto {
   status: ReservationStatus;
   createdAt: Date;
   cancelledAt: Date | null;
+  @ApiProperty({ type: String, nullable: true })
+  seriesId: string | null;
 }
 
 export class CreateReservationDto {

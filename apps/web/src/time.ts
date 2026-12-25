@@ -31,3 +31,11 @@ export function atBusinessTime(
     ).getTime(),
   );
 }
+
+export function formatDuration(minutes: number) {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours === 0) return `${rest} minutos`;
+  const whole = hours === 1 ? '1 hora' : `${hours} horas`;
+  return rest === 0 ? whole : `${whole} e ${rest} minutos`;
+}

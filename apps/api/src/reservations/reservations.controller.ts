@@ -73,6 +73,26 @@ export class ReservationsController {
     return this.reservations.cancel(user, id);
   }
 
+  @Post('reservation-series/:id/cancel')
+  @HttpCode(200)
+  @ApiResponse({ status: 403, type: ErrorDto, description: 'Not the owner' })
+  @ApiResponse({
+    status: 404,
+    type: ErrorDto,
+    description: 'Series not found',
+  })
+  @ApiResponse({
+    status: 422,
+    type: ErrorDto,
+    description: 'No date left to cancel',
+  })
+  cancelSeries(
+    @CurrentUser() user: User,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<ReservationDto[]> {
+    return this.reservations.cancelSeries(user, id);
+  }
+
   @Get('me/reservations')
   listMine(
     @CurrentUser() user: User,

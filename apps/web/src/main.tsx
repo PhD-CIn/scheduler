@@ -5,6 +5,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { Layout } from './components/Layout';
 import { AgendaPage } from './pages/AgendaPage';
 import { MyReservationsPage } from './pages/MyReservationsPage';
+import { RecurringPage } from './pages/RecurringPage';
 import { ResourcesPage } from './pages/ResourcesPage';
 import { RoomSuggestionsPage } from './pages/RoomSuggestionsPage';
 import './index.css';
@@ -22,6 +23,7 @@ createRoot(document.getElementById('root')!).render(
             <Route path="recursos" element={<ResourcesPage />} />
             <Route path="agenda" element={<AgendaPage />} />
             <Route path="sugestoes" element={<RoomSuggestionsPage />} />
+            <Route path="serie" element={<RecurringPage />} />
             <Route path="minhas-reservas" element={<MyReservationsPage />} />
             <Route path="*" element={<Navigate to="/recursos" replace />} />
           </Route>

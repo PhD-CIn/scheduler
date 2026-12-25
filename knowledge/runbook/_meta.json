@@ -12,8 +12,8 @@
       "sources": [
         "apps/api/src"
       ],
-      "source_hash": "e0f961f01da0",
-      "updated": "2026-12-24"
+      "source_hash": "002440f461a2",
+      "updated": "2026-12-25"
     },
     "how-to-run.md": {
       "covers": [
@@ -48,17 +48,19 @@
         "conflict",
         "cancel",
         "rule-violations",
-        "grafana-queries"
+        "grafana-queries",
+        "recurring-series"
       ],
       "sources": [
         "apps/api/src/reservations/reservation-rules.ts",
         "apps/api/src/reservations/reservation.dto.ts",
         "apps/api/src/common/error.dto.ts",
         "apps/api/prisma/seed.ts",
-        "README.md"
+        "README.md",
+        "apps/api/src/reservations/series.dto.ts"
       ],
-      "source_hash": "f411ef9b2bb8",
-      "updated": "2026-12-24"
+      "source_hash": "a0fba126324d",
+      "updated": "2026-12-25"
     }
   }
 }

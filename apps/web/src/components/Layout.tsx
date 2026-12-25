@@ -10,6 +10,7 @@ const NAV = [
   { to: '/recursos', label: 'Recursos' },
   { to: '/agenda', label: 'Agenda' },
   { to: '/sugestoes', label: 'Sugestões' },
+  { to: '/serie', label: 'Reserva recorrente' },
   { to: '/minhas-reservas', label: 'Minhas reservas' },
 ];
 

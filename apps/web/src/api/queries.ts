@@ -4,8 +4,9 @@ import {
   getResourceReservations,
   getResources,
   getUsers,
+  previewSeries,
 } from './client';
-import type { ReservationScope, ResourceType } from './types';
+import type { ReservationScope, ResourceType, SeriesRuleInput } from './types';
 
 export const usersQuery = queryOptions({
   queryKey: ['users'],
@@ -30,4 +31,10 @@ export const myReservationsQuery = (scope: ReservationScope) =>
   queryOptions({
     queryKey: [...reservationsKey, 'mine', scope],
     queryFn: () => getMyReservations(scope),
+  });
+
+export const seriesPreviewQuery = (rule: SeriesRuleInput) =>
+  queryOptions({
+    queryKey: [...reservationsKey, 'series-preview', rule],
+    queryFn: () => previewSeries(rule),
   });
