@@ -9,6 +9,7 @@ import styles from './Layout.module.css';
 const NAV = [
   { to: '/recursos', label: 'Recursos' },
   { to: '/agenda', label: 'Agenda' },
+  { to: '/sugestoes', label: 'Sugestões' },
   { to: '/minhas-reservas', label: 'Minhas reservas' },
 ];
 

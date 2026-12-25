@@ -1,0 +1,45 @@
+{
+  "service": "scheduler",
+  "summary": "Room and equipment booking in 30-minute slots: NestJS + Prisma/SQLite API and React web app, instrumented with OpenTelemetry and visualized in Grafana.",
+  "generated_at": "2026-12-24T18:05:10.000Z",
+  "schema_version": 1,
+  "areas": {
+    "architecture": {
+      "path": "architecture/_meta.json",
+      "covers": [
+        "overview",
+        "exports",
+        "dependencies",
+        "data",
+        "config"
+      ]
+    },
+    "runbook": {
+      "path": "runbook/_meta.json",
+      "covers": [
+        "how-to-run",
+        "api-contract",
+        "examples"
+      ]
+    },
+    "glossary": {
+      "path": "glossary/_meta.json",
+      "covers": [
+        "terms",
+        "acronyms"
+      ]
+    },
+    "planning": {
+      "path": "planning/_meta.json",
+      "covers": [
+        "planning",
+        "tasks",
+        "prd",
+        "plan",
+        "slices",
+        "evidence",
+        "in-flight-work"
+      ]
+    }
+  }
+}

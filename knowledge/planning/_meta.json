@@ -1,0 +1,14 @@
+{
+  "area": "planning",
+  "schema_version": 1,
+  "generated_at": "2026-12-24T18:34:40.000Z",
+  "tasks": {
+    "2026-12-24-room-suggestions": {
+      "title": "Room suggestions by group size and duration",
+      "status": "proved",
+      "covers": ["room-suggestions", "room-search", "capacity", "availability", "booking"],
+      "files": ["prd.md", "plan.md", "slices/S0-environment.md", "slices/S1-search-suggestions.md", "slices/S2-book-suggestion.md", "evidence/evidence.md"],
+      "updated": "2026-12-24"
+    }
+  }
+}
